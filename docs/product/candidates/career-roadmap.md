@@ -1,6 +1,6 @@
 ---
 title: Career roadmap
-sidebar_position: 3
+sidebar_position: 4
 description: AI-generated career paths, progress tracking, history and comparison by plan.
 ---
 
@@ -17,6 +17,7 @@ The **Personalized Roadmap** is an AI-generated plan from the candidate's profil
 | History | Replaced roadmaps go to history, read-only. Free: none visible · Pro: last 5 · Pro Plus: all. |
 | Nothing is deleted | Hidden history comes back after an upgrade, and the app says how many are hidden |
 | Progress | Self-reported: the candidate marks items done. Nothing is verified. Only active roadmaps can be updated. |
+| Skills Passport | A roadmap can be used as the goal for a [Skills Passport](./skills-passport.md) pathway |
 | Compare career paths | **Pro Plus only.** A side-by-side "what if" between paths. Not saved. |
 
 ## Edge cases worth testing

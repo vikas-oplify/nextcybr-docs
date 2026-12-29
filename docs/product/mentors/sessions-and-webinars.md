@@ -35,7 +35,8 @@ stateDiagram-v2
 
 | Rule | Detail |
 | --- | --- |
-| Joining | The room opens 30 minutes before the start |
+| Joining | The room opens 30 minutes before the start. The first join must be within 15 minutes after it. |
+| Rejoining | Someone who was already in the call can come back until 15 minutes past the scheduled end |
 | Ending | The mentor ends the session. If nobody does, the platform settles it automatically after the scheduled end. |
 | Cancel / reschedule | Either side, up to **2 hours before** the start |
 | Waitlist | When a slot frees up (cancel or reschedule), waitlisted candidates get an email |

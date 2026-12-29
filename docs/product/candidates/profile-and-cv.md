@@ -6,7 +6,7 @@ description: How candidates create, improve and score their CV with AI, and what
 
 # NextGen CV builder
 
-"My NextGen CV" turns a candidate's profile, or an uploaded CV, into a structured, ATS-friendly CV. AI can improve individual sections and score the CV, and the candidate can keep several drafts in different templates.
+"My NextGen CV" turns a candidate's profile, or an uploaded CV, into a structured, ATS-friendly CV. AI can improve individual sections and score the CV, and paid plans can keep several CVs in different templates.
 
 ## What it does
 
@@ -17,19 +17,24 @@ description: How candidates create, improve and score their CV with AI, and what
 | **Improve a section** | Rewrite one section (summary, experience, …) with AI | — | ✓ |
 | **AI assessment** | Scores the CV and suggests improvements | 1 per 30 days | Unlimited + advanced scoring |
 | **Templates** | Five layouts. **Minimal** is free. | Minimal only | All |
-| **Drafts** | Save, rename, edit and delete CV drafts. Saving a new draft counts as a CV creation. | ✓ | ✓ |
+| **Drafts** | Every CV is a draft and saves itself while editing. Creating one counts as a CV creation. Duplicating one doesn't. | 1 at a time | 5 (Pro) / 10 (Pro Plus) |
+| **Profile CV** | Mark one CV as the one recruiters see. It shows "current", or "outdated" after later edits. | ✓ | ✓ |
 | **History** | Past AI suggestions stay viewable | ✓ | ✓ |
 | **Download** | Export the chosen template as PDF | ✓ | ✓ |
 
 ## Business rules
 
 - **Failures are free.** If AI generation fails, the creation isn't counted.
+- **Draft slots come first.** With no free slot, a new CV is refused before anything is charged. Deleting a CV frees a slot but doesn't give back a creation.
+- **AI results are saved.** A finished CV is kept as a draft, even if the candidate has left the page by then.
 - **Locked templates are enforced.** A Free user can't save a draft in a paid template, even by bypassing the UI.
 - Every AI action also uses the candidate's **AI token budget**. A user with creations left can still be blocked if today's tokens are spent.
 
 ## Edge cases worth testing
 
 - Free user: create one CV, then try a second within 30 days → upgrade prompt.
+- Pro user with 5 CVs creates or duplicates another → refused, and nothing is charged.
+- Edit the CV marked for the profile → it shows as outdated.
 - Upload a Word file → rejected (PDF only). Upload an 11 MB PDF → rejected.
 - Upload a scanned/image-only PDF → generation fails and the creation is **not** used.
 - Free user picks a paid template → locked. Downgraded user with a draft in a paid template → check what they can still do.

@@ -238,6 +238,8 @@ Candidate-toggleable completion tracking — matches the manager's own worked ex
 | `title` | `String` | @default("Untitled CV") |  |
 | `content` | `Json` |  | resumeSchema-shaped JSON, includes content.template |
 | `templateId` | `String?` |  | denormalized copy of content.template for fast filtering |
+| `profileFileId` | `String?` |  | The profile CV upload (StudentProfile.resume.fileId) this draft was last saved as. It's still the profile CV while that upload is the current one. |
+| `profileStale` | `Boolean` | @default(false) | Edited since it was saved to the profile. |
 | `createdAt` | `DateTime` | @default(now()) |  |
 | `updatedAt` | `DateTime` | @updatedAt |  |
 

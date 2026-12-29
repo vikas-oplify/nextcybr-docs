@@ -20,8 +20,11 @@ Users get **in-app notifications** (bell icon, live) and **emails**. Most produc
 | | Launch waitlist welcome | Visitor | Joins the pre-launch waitlist |
 | Jobs | Job posted | Recruiter | Job published |
 | | Shortlisted | Candidate | Recruiter shortlists them |
+| | Application submitted | Candidate | They apply (can be turned off) |
+| | Application received / withdrawn | Recruiter | A candidate applies or withdraws (can be turned off) |
 | | Application status changed | Candidate | Any status change (can be turned off) |
 | | Interview scheduled / cancelled | Candidate | Recruiter schedules or cancels |
+| | Interview missed | Candidate | Nobody joined in time (can be turned off) |
 | | Job alert digest | Candidate | Every 7 / 3 / 1 days by plan (can be turned off) |
 | | Weekly summary | Candidate | Sundays |
 | Mentorship | Session booked / confirmed | Candidate, Mentor | Booking, payment confirmed |
@@ -32,13 +35,17 @@ Users get **in-app notifications** (bell icon, live) and **emails**. Most produc
 | | Waitlist slot available | Candidate | A slot opens on a day they waitlisted |
 | | Webinar registered / cancelled / reminder | Candidate | Registration, cancellation, before start |
 | Money | Payment event | User | Subscription payment issues |
-| | Payout receipt | Mentor | Each weekly payout |
+| | Renewal notice | User | Before a yearly plan renews |
+| | Booking refunded | Candidate | A paid booking is refunded |
+| | Payout receipt | Mentor | Each payout |
+| | Payout notice | Mentor | A payout failed, or the payout account needs attention |
+| Support | Ticket received / replied / resolved or closed | User | Ticket events |
 
 ## User control
 
 | Preference | Covers |
 | --- | --- |
-| Application updates | Application status emails |
+| Application updates | Application and interview emails |
 | Job alerts | The job alert digest |
 | Activity, Promotions, Newsletter | Activity notices and marketing |
 | Security | Login alerts and account security. **Always on.** |

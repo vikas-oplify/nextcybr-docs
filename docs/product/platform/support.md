@@ -33,6 +33,7 @@ stateDiagram-v2
 
 - Users and the team reply in a threaded conversation on the ticket.
 - Users can mark their own ticket resolved.
+- Users get an email when a ticket is received, answered, and resolved or closed.
 - The team works the queue in the admin portal: filters, replies, status changes and **priority changes** (Low / Medium / High).
 - The team can **delete** a ticket. It disappears from the queue and from the user's ticket list, and nobody can reply to it, but it's kept on record (soft delete).
 

@@ -1,0 +1,167 @@
+---
+title: Skills Passport
+sidebar_position: 18
+description: NexGen learning pathways, My Training, practice cases, live labs, independent assessments, Cyber Rank, sharing and token top-ups.
+---
+
+# Skills Passport
+
+Skills Passport is where a candidate learns a skill, practises it on realistic cases and labs, and proves it in an independent assessment. **NexGen**, the AI inside it, plans the learning, writes lessons and coaches. NextCybr's own engines do all the scoring.
+
+<FeatureMeta
+  roles={["STUDENT", "ADMIN"]}
+  tags={["AI", "Paid plans"]}
+  portal={<><code>/skills</code> (Journey) · <code>/skills/nexgen</code> · <code>/skills/ai</code> · <code>/skills/explore</code> · <code>/skills/training</code> · <code>/skills/assessments</code> · <code>/skills/passport</code> · <code>/skills/upgrade</code> · public <code>/passport/[token]</code></>}
+  admin={<>Passport Content (<code>/passport-content</code>) · NexGen AI Spend (<code>/nexgen-ai-spend</code>) · Passport panel on the student page</>}
+  server={<><code>modules/skillsPassport</code> · <code>services/skillsPassport</code> · <code>lib/skillsPassport</code> · <code>workers/skillsPassport.worker.js</code></>}
+  models={<>See the <a href="/reference/data-model/skills-passport">Skills Passport data model</a></>}
+  plan={<><code>SKILLS_PASSPORT_ACCESS</code> · <code>SKILLS_*</code> limits · <code>NEXGEN_TOKENS_DAILY</code> · <code>NEXGEN_TOKENS_MONTHLY</code></>}
+/>
+
+## Who gets in
+
+Two checks run on the server, and both must pass:
+
+1. **Plan.** `SKILLS_PASSPORT_ACCESS` is off on Free and on for Pro and Pro Plus. A Free candidate sees one menu item that opens `/skills/upgrade`.
+2. **Rollout.** `SKILLS_PASSPORT_ROLLOUT` is `off`, `allowlist` or `all`.
+
+`GET /skills-passport/config` answers for every candidate, so the portal knows whether to show the Passport at all. A separate switch, `NEXGEN_LIVE`, decides who gets the live AI model. Everyone else gets a sample response that is labelled as one.
+
+## The learning flow
+
+```mermaid
+flowchart LR
+  G["Goal<br/>role · skill · explore"] --> P[NexGen pathway]
+  P --> T["My Training plan<br/>courses · lessons · checks"]
+  T --> C[Practice cases and labs]
+  C --> A[Independent assessment]
+  C --> X["XP · Cyber Rank"]
+  A --> V[Verified skill on the Passport]
+```
+
+- **Goal and pathway.** The candidate picks a target role, a single skill, or explores. NexGen builds a pathway that can be refined; each refinement is kept as a version. A goal can also come from the [career roadmap](./career-roadmaps).
+- **My Training.** Each skill gets a plan with courses, lessons and knowledge checks. The candidate can ask for an explanation or talk to the tutor.
+- **Practice cases.** Cases come from the reviewed library or are designed for the learner. A newly designed case is held until a NextCybr reviewer approves it, with at most **3** waiting per learner. Learners can report a problem with a case.
+- **Coach.** Guided practice offers hints, explanations and free questions. Assessments offer none of these.
+
+### What can be trained today
+
+| Skill | Hands-on part |
+| --- | --- |
+| SOC sign-in investigation | Log investigation cases |
+| Cloud IAM policy review | Policy cases |
+| KQL investigation lab | Queries over generated incident data |
+| Linux security lab | Live terminal |
+| Web security lab | Live web application |
+
+Security foundations and vendor risk assessment are demos. The rest of the catalogue is shown as planned.
+
+## Generation jobs
+
+Pathways, plans and exercises are generated in the background, so a slow model call never holds a request open.
+
+```mermaid
+stateDiagram-v2
+  [*] --> QUEUED
+  QUEUED --> GENERATING
+  GENERATING --> VALIDATING
+  VALIDATING --> READY
+  VALIDATING --> AWAITING_REVIEW: new case needs a reviewer
+  VALIDATING --> REJECTED
+  GENERATING --> FAILED
+  QUEUED --> CANCELLED
+```
+
+- Jobs run in `nextcybr-worker` from the `skillsPassportGeneration` queue, 4 at a time. The portal polls the job.
+- The same idempotency key always returns the same job, so a double click never generates twice. A learner can have **3** active jobs.
+- Jobs aren't retried automatically. One that fails, is rejected or is cancelled gives back the allowance it took.
+- `sweep-stale-nexgen` (every 5 min) closes jobs cut off by a crash or a deploy.
+
+## Limits
+
+| Limit | Pro | Pro Plus |
+| --- | --: | --: |
+| Pathways / 30 days | 8 | 20 |
+| Course outlines / 30 days | 4 | 10 |
+| Lessons / 30 days (reopening is free) | 40 | 80 |
+| Tutor messages / 30 days | 100 | 250 |
+| Trainings open at once | 3 | Unlimited |
+| Assessments / 30 days | 5 | 20 |
+| Live lab minutes / 30 days | 300 | 900 |
+| NexGen tokens: daily / 30 days | 60k / 600k | 120k / 1.1M |
+
+A skill's mission and its cases share one training slot. A **paused** training still holds its slot; finishing or leaving it frees it.
+
+NexGen tokens are separate from the general [AI token budget](/backend/ai-services), because its model costs more per token. The server also keeps a daily spend budget and a per-request cost ceiling (`NEXGEN_DAILY_BUDGET_USD`, `NEXGEN_MAX_REQUEST_COST_USD`).
+
+### Token top-ups
+
+| Pack | Price |
+| --- | --: |
+| 250,000 tokens | $3 |
+| 500,000 tokens | $5 |
+| 1,500,000 tokens | $12 |
+
+Packs are bought through Stripe Checkout. Bought tokens never expire and are used only after the plan allowance. A purchase is credited **once**, by the Stripe webhook or by the portal's return from Checkout, whichever comes first. A refund takes back tokens in proportion. Only learners on the live model can buy (`NEXGEN_NOT_LIVE` otherwise).
+
+## Live labs
+
+Linux and web labs run in isolated sandboxes on a separate lab host. The API talks to a small broker there and never runs containers itself.
+
+| Rule | Value |
+| --- | --- |
+| Labs per learner | One. Starting another stops the first. |
+| Maximum length | 60 minutes |
+| Idle stop | 20 minutes |
+| Minutes counted | From start to stop, over a rolling 30 days |
+
+- **Grading** reads the state of the lab reported by the broker, never what the browser says.
+- **Resetting** a lab keeps the learner's answers.
+- When the minutes run out, running labs stop. Answers and completed steps stay.
+- The plan is checked again on every lab action.
+- A lab case can only be published after an automated run proves it can be solved in the sandbox.
+
+## Independent assessments
+
+KQL investigation (about 45 minutes) and Cloud IAM policy review (about 40 minutes) have assessments.
+
+- **Pass mark:** at least **70%** overall **and** at least **50%** on every objective.
+- **No help.** No hints, coach or per-step checks. Drafts are saved.
+- **Scored once**, by the server, on final submission. The allowance is taken only then, and given back if the result can't be saved.
+- **Always a fresh form.** Forms are reviewed by a person, never appear in practice, and are never given twice to the same candidate.
+- **Retakes.** The first opens **7 days** after a failed attempt, with at most **2** scored attempts in any 30 days. A passed skill isn't assessed again.
+- Results show points per objective, never the answers.
+
+A result is machine-assessed by NextCybr on a synthetic scenario. It isn't an industry certification.
+
+## XP and Cyber Rank
+
+XP is an append-only ledger with one award per activity: **40** for a guided stage, **80** for an interactive stage and **60** for a check. Repeating a stage earns nothing more. Assessments and plan changes never award XP.
+
+Total XP maps to levels 1–100 across eleven ranks: Glitch, Striker, Cipher, Viper, Overclock, Phantom, Havoc, Zero Day, Titan, Mythic and Cyber Legend. The thresholds are versioned configuration (`cyberRank.config.js`), so changing them never changes earned XP. **Rank shows engagement, not verified competence.**
+
+## Sharing
+
+| What | Where it shows | Default |
+| --- | --- | --- |
+| Rank (level and name) | Profile, candidate search | On. Hidden at 0 XP, and can be turned off. |
+| Verified skills | Profile, candidate search | On. Every passed assessment shows. |
+| "Currently training" courses (max 6) | Profile, candidate search | Off for each course until the candidate turns it on |
+| Milestones (max 8) | Profile | Off until the candidate publishes them |
+| Public Passport link | `/passport/[token]` | Off |
+
+- Everything except rank also needs `SKILLS_PUBLISH_PROFILE`. The plan is checked on every read, so after a downgrade to Free nothing from the Passport shows, including the public link.
+- The public link needs at least 1 selected item and holds up to 24. The candidate can replace the link or revoke it, which also clears the selection.
+- An unknown, replaced or revoked link gives the same "not found" page. Public Passports aren't indexed by search engines.
+- Only an explicit list of fields is ever sent, and an [anonymous](./profiles#who-sees-what) candidate's name never appears.
+- None of this appears in AI search or match results.
+
+## Admin
+
+| Screen | What it does |
+| --- | --- |
+| Passport Content | Review queue for cases: approve, reject, withdraw, restore, and run the sandbox check for labs. Approval is refused if the content changed after the reviewer opened it. Also holds the switch for live labs. |
+| NexGen AI Spend | Model usage and cost |
+| Student page | A candidate's Passport progress |
+
+**API:** [Skills Passport](/reference/api/skills-passport) · [Admin](/reference/api/admin) · [Data model](/reference/data-model/skills-passport)

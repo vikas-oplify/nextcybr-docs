@@ -1,30 +1,30 @@
 {
   "ref": "master",
-  "syncedAt": "2026-11-10T12:58:53.545Z",
+  "syncedAt": "2026-12-29T06:07:27.499Z",
   "repos": {
     "server": {
-      "sha": "5ea5247",
-      "date": "2026-11-10T18:07:25+05:30",
-      "subject": "Merge pull request #240 from oplifyterminal/fix/invoice-plan-snapshot"
+      "sha": "7d367e9",
+      "date": "2026-12-29T11:01:37+05:30",
+      "subject": "Merge pull request #356 from oplifyterminal/development"
     },
     "portal": {
-      "sha": "208acde",
-      "date": "2026-11-10T18:11:04+05:30",
-      "subject": "Merge pull request #278 from oplifyterminal/fix/invoice-pdf-plan"
+      "sha": "e8bdaae",
+      "date": "2026-12-29T11:02:01+05:30",
+      "subject": "Merge pull request #422 from oplifyterminal/development"
     },
     "admin": {
-      "sha": "15a0fe4",
-      "date": "2026-10-30T22:50:51+05:30",
-      "subject": "Merge pull request #72 from oplifyterminal/chore/manual-deploy"
+      "sha": "5ecc0a1",
+      "date": "2026-12-29T10:41:08+05:30",
+      "subject": "Merge pull request #103 from oplifyterminal/development"
     }
   },
   "counts": {
-    "endpoints": 326,
-    "models": 74,
-    "enums": 42,
+    "endpoints": 422,
+    "models": 101,
+    "enums": 61,
     "plans": 8,
-    "features": 56,
-    "portalRoutes": 56,
-    "adminRoutes": 23
+    "features": 69,
+    "portalRoutes": 70,
+    "adminRoutes": 27
   }
 }

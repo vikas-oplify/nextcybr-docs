@@ -31,12 +31,16 @@ All three profiles carry `profileVisibility` (default `PUBLIC`).
 
 | Viewer | Endpoint | Rules |
 | --- | --- | --- |
-| Anyone | `GET /client/public/profile?id=` | Returns 404 unless the profile is `PUBLIC`. Anonymous candidates are anonymised. Mentors include reviews and ratings from completed sessions. |
-| Recruiter | `GET /company/student-profile` | Full candidate profile for sourcing |
+| Anyone | `GET /client/public/profile?id=` | Returns 404 unless the profile is `PUBLIC`. Anonymous candidates are anonymised. Candidates on Pro and Pro Plus also show [Skills Passport](./skills-passport#sharing) items such as rank and verified skills. Mentors include reviews and ratings from completed sessions. |
+| Recruiter | `GET /company/student-profile` | Full candidate profile for sourcing, with Skills Passport items |
 | Mentor | `GET /mentor/student-profile` | Counts against `MENTOR_CANDIDATE_PROFILE_VIEWS_MONTHLY` |
 | Candidate | `GET /student/company-profile`, `GET /student/mentor-profile` | Company page with open jobs, and mentor page with services |
 
 **Visibility** (`PUBLIC` / `PRIVATE`) is set in [Settings](./settings). The **anonymous** flag hides a candidate's identity in places where they appear to others.
+
+## Uploads
+
+Photos and logos can be JPEG, PNG, WebP, GIF, AVIF or HEIC. They're re-encoded and lose their metadata. Resumes are PDF only and open only for signed-in users. See [Auth & security](/backend/auth-security#uploads).
 
 ## Directories
 

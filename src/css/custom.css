@@ -300,6 +300,7 @@ details.alert,
 .gate--feature { color: var(--nc-put); background: var(--nc-put-bg); }
 .gate--ai { color: var(--nc-post); background: var(--nc-post-bg); }
 .gate--approved { color: var(--nc-get); background: var(--nc-get-bg); }
+.gate--passport { color: var(--nc-get); background: var(--nc-get-bg); }
 .gate--ratelimit { color: var(--nc-delete); background: var(--nc-delete-bg); }
 
 .cell-yes { color: var(--nc-get); font-weight: 600; }

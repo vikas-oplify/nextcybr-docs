@@ -1,19 +1,19 @@
 ---
 title: Mentor payouts
 sidebar_position: 12
-description: Stripe Connect onboarding, the earnings ledger, hold period, weekly payout batches, adjustments and reconciliation.
+description: Stripe Connect and Wise payouts, onboarding, the earnings ledger, hold period, weekly payout batches, adjustments and reconciliation.
 ---
 
 # Mentor payouts
 
-Candidates pay NextCybr through Stripe. NextCybr pays mentors their share each week through **Stripe Connect** (Express accounts). A ledger of `MentorTransaction`s is the source of truth for what each mentor is owed.
+Candidates pay NextCybr through Stripe. NextCybr pays mentors their share in one of two ways, decided by the mentor's country: **Stripe Connect** (Express accounts, paid automatically each week) in New Zealand, and **Wise** (a bank transfer the team prepares and funds) everywhere else. A ledger of `MentorTransaction`s is the source of truth for what each mentor is owed.
 
 <FeatureMeta
   roles={["MENTOR", "ADMIN"]}
   tags={["Money movement"]}
   portal={<><code>/payments</code> (mentor "Earnings &amp; Plan")</>}
-  admin={<>Payouts (<code>/payouts</code>, <code>/payouts/:payoutId</code>) · Payout accounts (<code>/payout-accounts</code>) · Payments</>}
-  server={<><code>modules/mentor/payoutAccount.js</code> · <code>payoutLedger.js</code> · <code>mentorPayout.controller.js</code> · <code>mentorScheduledJobs.js</code> · <code>modules/webhook/webhook.js</code> (<code>/webhook/connect</code>)</>}
+  admin={<>Payouts (<code>/payouts</code>, <code>/payouts/:payoutId</code>) · Payout accounts (<code>/payout-accounts</code>) · Wise payouts (<code>/wise-payouts</code>) · Payments</>}
+  server={<><code>modules/mentor/payoutAccount.js</code> · <code>wisePayout.js</code> · <code>payoutLedger.js</code> · <code>mentorPayout.controller.js</code> · <code>mentorScheduledJobs.js</code> · <code>modules/webhook/webhook.js</code> (<code>/webhook/connect</code>, <code>/webhook/wise</code>)</>}
   models={<><code>MentorPayoutMethod</code> · <code>MentorTransaction</code> · <code>MentorPayout</code> · enums <code>PayoutStatus</code>, <code>TransactionSourceType</code></>}
   plan={<><code>MENTOR_PLATFORM_FEE_BPS</code> · <code>MENTOR_ADVANCED_ANALYTICS</code> (earnings breakdown)</>}
 />
@@ -25,11 +25,16 @@ flowchart LR
   ST[Candidate card] -->|PaymentIntent| PL[NextCybr Stripe balance]
   PL -->|session completed / webinar attended| TX["MentorTransaction<br/>gross · fee · net"]
   TX -->|"older than PAYOUT_HOLD_DAYS (7)"| B[Weekly batch · Mon 00:00]
-  B -->|Stripe transfer| CA[Mentor Connect account]
+  B -->|"NZ: Stripe transfer"| CA[Mentor Connect account]
+  TX -->|"other countries: admin prepares"| W[Wise transfer] --> BK[Mentor bank account]
   RF[Refund / dispute after batching] -->|negative ADJUSTMENT| TX
 ```
 
-## 1. Connect onboarding
+## 1. Payout account
+
+The mentor needs a country on their profile first (`PAYOUT_COUNTRY_REQUIRED`).
+
+### New Zealand: Stripe Connect
 
 | Action | Endpoint |
 | --- | --- |
@@ -37,7 +42,16 @@ flowchart LR
 | Status | `GET /mentor/payout-method` |
 | Stripe Express dashboard link | `GET /mentor/payout-method/dashboard-link` |
 
-Onboarding requests only the `transfers` capability. `MentorPayoutMethod.status` follows the Stripe account through the Connect webhook (`account.updated`). If a mentor revokes access (`account.application.deauthorized`), the account is marked disconnected and skipped by batches until they reconnect.
+Onboarding requests only the `transfers` capability. `MentorPayoutMethod.status` follows the Stripe account through the Connect webhook (`account.updated`). If a mentor revokes access (`account.application.deauthorized`), the account is marked disconnected and skipped by batches until they reconnect. Stripe sends the mentor back to `/payments`, and they're notified when the account is verified, restricted or disconnected.
+
+### Everywhere else: Wise
+
+| Action | Endpoint |
+| --- | --- |
+| Which bank fields this country needs | `POST /mentor/payout-method/wise/requirements` |
+| Save bank details | `POST /mentor/payout-method/wise` |
+
+The details go to Wise. NextCybr keeps only a masked label such as "INR ••1234". Saving again replaces the account.
 
 ## 2. The ledger
 
@@ -48,13 +62,13 @@ A `MentorTransaction` is written when a sale completes: a 1:1 session ends or se
 
 ## 3. Weekly batch
 
-`run-weekly-payout-batch` runs **every Monday at 00:00**. For each mentor with a connected account:
+`run-weekly-payout-batch` runs **every Monday at 00:00**. It covers mentors with a connected **Stripe** account and skips Wise mentors. For each one:
 
 1. Collect unbatched transactions past the hold period (`PAYOUT_HOLD_DAYS`, default 7), plus any adjustments.
 2. Skip the mentor if the net is ≤ 0 or there's no usable account. Their rows roll into next week.
 3. Create one `MentorPayout` in `PROCESSING` and link the rows to it.
 4. Send a Stripe transfer with an idempotency key derived from the exact set of transactions, so a retry can't pay twice.
-5. On success → `PAID`, store `stripeTransferId`, queue a `PAYOUT_RECEIPT` email. A definite failure → `FAILED`, and the rows are released for the next batch.
+5. On success → `PAID`, store `stripeTransferId`, queue a `PAYOUT_RECEIPT` email. A definite failure → `FAILED`, the rows are released for the next batch, admins are alerted and the mentor is told.
 
 ```mermaid
 stateDiagram-v2
@@ -65,9 +79,32 @@ stateDiagram-v2
   PAID --> PAID: transfer.reversed → admin alert
 ```
 
+## Wise payouts
+
+```mermaid
+sequenceDiagram
+  actor A as Admin
+  participant S as Server
+  participant W as Wise
+  A->>S: Open Wise Payouts (due list + balances)
+  A->>S: Prepare payout
+  S->>S: Claim payable earnings · MentorPayout PROCESSING
+  S->>W: Create transfer, not funded
+  A->>W: Approve and pay it in Wise
+  W-->>S: transfers#state-change
+  S->>S: PAID, or FAILED and earnings released
+```
+
+- **Nothing is paid automatically.** The server only prepares a transfer. A person funds it in Wise.
+- A payout covers earnings in one currency that are past the hold period. The Wise fee comes out of the amount.
+- Some routes need more details, and the prepare call asks for them (`WISE_TRANSFER_DETAILS_REQUIRED`).
+- A payout can be cancelled until it's funded (`POST /admin/payouts/:id/cancel`).
+- If it isn't clear whether Wise created the transfer, the payout stays `PROCESSING`. It's released after **24 hours** if Wise has no such transfer.
+- If a transfer fails or bounces, the payout becomes `FAILED`, the earnings return to the next payout, and the mentor is told.
+
 ## 4. Reconciliation & alerts
 
-- **Unclear outcomes** (network error, Stripe 5xx) leave the payout in `PROCESSING`. Releasing the rows could double-pay. `reconcile-processing-payouts` runs **hourly at :15** and checks Stripe to settle these.
+- **Unclear outcomes** (network error, Stripe 5xx) leave the payout in `PROCESSING`. Releasing the rows could double-pay. `reconcile-processing-payouts` runs **hourly at :15** and checks Stripe or Wise to settle these.
 - Admins can trigger the same check with `POST /admin/payouts/:payoutId/reconcile`.
 - Anything that needs a human (reversed transfers, refunds that failed, reconciliation that can't resolve) is logged with an `[ALERT]` tag and emailed to `ADMIN_ALERT_EMAIL` (`ADMIN_ALERT` email type).
 
@@ -81,4 +118,4 @@ stateDiagram-v2
 | Breakdown by period/service | `GET /mentor/earnings/breakdown` (Pro, `MENTOR_ADVANCED_ANALYTICS`) |
 | Payout history | `GET /mentor/payouts` |
 
-**API:** [Mentor](/reference/api/mentor) · [Admin](/reference/api/admin) · [Stripe webhooks](/reference/api/webhooks)
+**API:** [Mentor](/reference/api/mentor) · [Admin](/reference/api/admin) · [Payment webhooks](/reference/api/webhooks)

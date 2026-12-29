@@ -1,20 +1,20 @@
 ---
 title: NextGen CV builder
 sidebar_position: 8
-description: AI resume generation from profile or upload, section enhancement, assessment, templates and drafts.
+description: AI resume generation from profile or upload, section enhancement, assessment, templates, drafts and the profile CV.
 ---
 
 # NextGen CV builder
 
-"My NextGen CV" is the candidate's AI resume builder. It builds a structured CV from the profile or an uploaded PDF, improves single sections, scores the CV, and saves editable drafts in a choice of templates.
+"My NextGen CV" is the candidate's AI resume builder. It builds a structured CV from the profile or an uploaded PDF, improves single sections, and scores the CV. Every CV is a **draft** that saves itself as the candidate edits, in a choice of templates.
 
 <FeatureMeta
   roles={["STUDENT"]}
   tags={["AI"]}
-  portal={<><code>/resume-builder</code> (<code>components/aIResumeBuillder</code>)</>}
+  portal={<><code>/resume-builder</code> · <code>/resume-builder/[draftId]</code> (<code>components/aIResumeBuillder</code>)</>}
   server={<><code>modules/resume/resume.controller.js</code> · <code>services/resumeBuilderByAIService.js</code> · <code>services/cvDraftService.js</code> · <code>constants/cvTemplates.js</code></>}
   models={<><code>CvDraft</code> · <code>CvSuggestionHistory</code></>}
-  plan={<><code>CV_GENERATION_MONTHLY</code> · <code>CV_AI_ASSESSMENT_MONTHLY</code> · <code>CV_BUILDER_AI_GENERATOR</code> · <code>CV_TEMPLATE_ALL_ACCESS</code> · <code>CV_ASSESSMENT_ADVANCED</code></>}
+  plan={<><code>CV_DRAFTS_MAX</code> · <code>CV_GENERATION_MONTHLY</code> · <code>CV_AI_ASSESSMENT_MONTHLY</code> · <code>CV_BUILDER_AI_GENERATOR</code> · <code>CV_TEMPLATE_ALL_ACCESS</code> · <code>CV_ASSESSMENT_ADVANCED</code></>}
 />
 
 ## Capabilities
@@ -27,23 +27,29 @@ description: AI resume generation from profile or upload, section enhancement, a
 | Assess CV | `POST /student/resume/assess` | `CV_AI_ASSESSMENT_MONTHLY` (Free 1, Pro unlimited) + AI tokens. `CV_ASSESSMENT_ADVANCED` unlocks the deeper report. |
 | Suggestion history | `GET /student/resume/history` | — |
 | Templates | `GET /student/resume/templates` | Free: **Minimal**. `CV_TEMPLATE_ALL_ACCESS` unlocks the rest (Classic, Modern Sidebar, …). |
-| Drafts | `GET/POST/PUT/DELETE /student/resume/drafts[/:draftId]` | Creating a draft counts as a CV generation |
+| Drafts | `GET/POST/PUT/DELETE /student/resume/drafts[/:draftId]` | Creating one counts as a CV generation and needs a free slot in `CV_DRAFTS_MAX` (Free 1, Pro 5, Pro Plus 10) |
+| Duplicate a draft | `POST /student/resume/drafts/:draftId/duplicate` | Needs a free slot, but isn't a CV generation |
+| Mark as the profile CV | `POST /student/resume/drafts/:draftId/profile-cv` | — |
 
 ## How generation works
 
 ```mermaid
 flowchart LR
-  A[Profile data<br/>or uploaded PDF] --> B[requireAndConsume<br/>CV_GENERATION_MONTHLY]
+  A[Profile data<br/>or uploaded PDF] --> S[Free draft slot?<br/>CV_DRAFTS_MAX] --> B[requireAndConsume<br/>CV_GENERATION_MONTHLY]
   B --> C[checkAiUsage<br/>RESUME_GENERATE]
   C --> D[OpenAI → structured resume JSON]
   D --> E[Validate against resumeSchema]
   E --> F[Save CvSuggestionHistory]
-  F --> G[Editor + template preview]
-  G --> H[Save as CvDraft]
+  F --> H[Save as CvDraft]
+  H --> G[Editor + template preview<br/>autosave]
 ```
 
+- **The slot is checked first**, before a generation or any tokens are charged. Deleting a draft frees a slot but doesn't give back a generation.
+- **Saved by the server.** The AI result is stored as a draft and the reply carries its `draftId`.
+- **The candidate's own words win.** A description they type overrides the profile data.
+- **Profile CV.** The draft attached to the profile shows as "current", or "outdated" once it has been edited since.
 - **Failure refunds.** If generation fails after the response has started, the handler refunds the CV generation itself, because the route-level refund only runs on error statuses.
 - **Template enforcement at write time.** `cvDraftService` checks the content against the resume schema, and checks that a paid template is unlocked by the user's plan. A Free user can't save a locked template by calling the API directly.
-- **Export.** The portal renders the chosen template and exports to PDF in the browser (`html2canvas-pro`).
+- **Export.** The portal renders the chosen template and exports to PDF in the browser (`html2canvas-pro`), with clean page breaks.
 
 **API:** [Student](/reference/api/student) (resume routes)

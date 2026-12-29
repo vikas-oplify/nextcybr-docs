@@ -71,6 +71,12 @@ Plan changes are blocked while a cancellation is scheduled.
 
 `POST /api/v1/payment/webhook` handles `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `customer.subscription.updated` and `customer.subscription.deleted` (back to Free). It also handles the booking events (`payment_intent.*`, `charge.refunded`, `charge.dispute.created`, `transfer.reversed`) described in [Mentorship](./mentorship) and [Payouts](./mentor-payouts). Mentor Pro subscribers get the `PRO_MENTOR` badge, which is revoked when the subscription ends.
 
+`invoice.upcoming` sends a `RENEWAL_NOTICE` email before a **yearly** plan renews automatically. The same webhook credits [NexGen token packs](./skills-passport#token-top-ups), which are one-off purchases and not part of the plan.
+
+### When a webhook is missed
+
+`reconcile-subscriptions` runs at 02:40 and 14:40. It asks Stripe about subscriptions more than 6 hours past renewal, or marked inactive, and then ends, reactivates, deactivates or resyncs them. It never changes which plan someone is on.
+
 ## Country pricing
 
 Admins set per-country prices on any plan (`/admin/plans/:planId/country-prices`). Checkout and plan listings use the user's profile country and fall back to the base price.
@@ -81,4 +87,4 @@ Admins set per-country prices on any plan (`/admin/plans/:planId/country-prices`
 - `GET /subscription/get-subscription-details`: current plan, cycle, renewal and cancel state.
 - `GET /{role}/entitlements/me`, `GET /student/usage-summary` and `GET /client/get-ai-tokens` drive the in-app usage meters (`AITokensCard`, `RecruiterAiUsageCard`).
 
-**API:** [Subscriptions](/reference/api/subscriptions) · [Stripe webhooks](/reference/api/webhooks) · [Admin](/reference/api/admin)
+**API:** [Subscriptions](/reference/api/subscriptions) · [Payment webhooks](/reference/api/webhooks) · [Admin](/reference/api/admin)

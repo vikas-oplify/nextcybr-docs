@@ -22,7 +22,7 @@ Recruiters schedule video interviews with an applicant and both sides join from 
 | Ending | The recruiter ends the interview, and the application moves to **Interviewed** |
 | Rescheduling | Allowed. The candidate is notified. |
 | Cancelling | The application goes back to **Applied**, and the candidate gets an email |
-| Nobody joins | After the window passes, the interview is marked a **no-show** automatically and the candidate is notified |
+| Nobody joins | After the window passes, the interview is marked a **no-show** automatically, and the candidate is notified in-app and by email |
 
 ```mermaid
 stateDiagram-v2

@@ -20,7 +20,7 @@ description: Response shapes, CustomError, Zod validation and how the global err
 }
 ```
 
-`errors[]` is only present for validation failures. In development (`devEnvironment`), 5xx responses also include `stack`.
+`errors[]` is only present for validation failures. It lists **every** invalid field, and `message` is the first one, so a form can mark all of them at once. Some errors also carry a `code` the UI acts on, such as `CALL_ENDED` or `LOGIN_CODE_REQUIRED`. In development (`devEnvironment`), 5xx responses also include `stack`.
 
 ## Writing a controller
 
@@ -51,7 +51,7 @@ router.post("/services/webinar/register", authMiddleware, authorizeRoles("STUDEN
   webinarRegisterLimiter, validateRequest(webinarServiceIdQuerySchema, "query"), registerWebinar);
 ```
 
-Schemas live next to their module (`*.schema.js`) or in `src/validations/`. Shared messages are in `utils/zodMessages.js`. Business rules that need the database (e.g. "is this reason custom?") stay in the controller.
+Schemas live next to their module (`*.schema.js`) or in `src/validations/`. Shared messages are in `utils/zodMessages.js`. A blank optional field counts as not provided, and links must start with `http://` or `https://`. Business rules that need the database (e.g. "is this reason custom?") stay in the controller.
 
 ## Global error handler
 

@@ -18,6 +18,8 @@ description: Standard and AI candidate search, AI match runs, shortlists, notes,
 
 **Re-opening a job's last match run is free.** It shows the saved results without using a run. Only asking for a fresh run counts. When the daily runs are used up, the message says they renew tomorrow and that saved results are still available.
 
+Candidates' **Skills Passport** items (rank, verified skills, current training) show in standard search and on the profile. They don't affect AI search or match results.
+
 ## Organising candidates
 
 | Tool | Rule |

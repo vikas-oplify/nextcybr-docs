@@ -1,12 +1,12 @@
 ---
 title: "Identity & accounts"
 sidebar_position: 2
-description: "Users, admins, login sessions, OTPs and per-user preferences."
+description: "Users, admins, login sessions, OTPs, account retirements and per-user preferences."
 ---
 
 # Identity & accounts
 
-Users, admins, login sessions, OTPs and per-user preferences.
+Users, admins, login sessions, OTPs, account retirements and per-user preferences.
 
 :::info[Generated page]
 
@@ -21,6 +21,7 @@ erDiagram
   CompanyProfile |o--o{ SocialLink : "company"
   MentorProfile |o--o{ SocialLink : "MentorProfile"
   StudentProfile |o--o{ SocialLink : "student"
+  User ||--o{ AccountRetirement : "user"
   User { }
   Admin { }
   LoginSession { }
@@ -28,6 +29,7 @@ erDiagram
   NotificationPreference { }
   SocialLink { }
   ActivityLog { }
+  AccountRetirement { }
 ```
 
 ## User
@@ -56,6 +58,7 @@ erDiagram
 | `timezone` | `String` | @default("UTC") | IANA timezone (e.g. "America/New_York"), captured from the browser at account creation. Used for any per-user daily boundary — daily AI token reset (entitlementService.js resolvePeriod), not just display. |
 | `lastSeen` | `DateTime?` |  |  |
 | `deactivatedAt` | `DateTime?` |  |  |
+| `retirements` | [AccountRetirement[]](#accountretirement) |  |  |
 | `approvedByAdmin` | `Boolean` | @default(false) |  |
 | `coachActivities` | [CoachActivity[]](./ai#coachactivity) |  |  |
 | `coachMilestones` | [CoachMilestone[]](./ai#coachmilestone) |  |  |
@@ -87,6 +90,25 @@ erDiagram
 | `recruiterNotesAuthored` | [RecruiterNote[]](./hiring#recruiternote) |  |  |
 | `devSeatAsEmployee` | [EmployeeDevelopmentSeat[]](./hiring#employeedevelopmentseat) |  |  |
 | `subscriptionDiscountRedemptions` | [SubscriptionDiscountRedemption[]](./billing#subscriptiondiscountredemption) |  |  |
+| `passportXpEntries` | [PassportXpEntry[]](./skills-passport#passportxpentry) |  |  |
+| `passportAiUsage` | [PassportAiUsage[]](./skills-passport#passportaiusage) |  |  |
+| `passportTokenWallet` | [PassportTokenWallet?](./skills-passport#passporttokenwallet) |  |  |
+| `passportTokenTopUps` | [PassportTokenTopUp[]](./skills-passport#passporttokentopup) |  |  |
+| `passportAssessmentAttempts` | [PassportAssessmentAttempt[]](./skills-passport#passportassessmentattempt) |  |  |
+| `passportLabSessions` | [PassportLabSession[]](./skills-passport#passportlabsession) |  |  |
+| `trainingEnrollments` | [TrainingEnrollment[]](./skills-passport#trainingenrollment) |  |  |
+| `passportEvidence` | [PassportEvidence[]](./skills-passport#passportevidence) |  |  |
+| `passportAchievements` | [PassportAchievement[]](./skills-passport#passportachievement) |  |  |
+| `passportPersonalCases` | [PassportMissionCase[]](./skills-passport#passportmissioncase) |  |  |
+| `passportCaseReports` | [PassportCaseReport[]](./skills-passport#passportcasereport) |  |  |
+| `passportGoals` | [PassportGoal[]](./skills-passport#passportgoal) |  |  |
+| `passportLearningProfile` | [PassportLearningProfile?](./skills-passport#passportlearningprofile) |  |  |
+| `passportPathways` | [PassportPathway[]](./skills-passport#passportpathway) |  |  |
+| `passportModuleTrainings` | [PassportModuleTraining[]](./skills-passport#passportmoduletraining) |  |  |
+| `passportConversations` | [PassportConversation[]](./skills-passport#passportconversation) |  |  |
+| `passportTrainingPlans` | [PassportTrainingPlan[]](./skills-passport#passporttrainingplan) |  |  |
+| `passportGenerationJobs` | [PassportGenerationJob[]](./skills-passport#passportgenerationjob) |  |  |
+| `passportShare` | [PassportShare?](./skills-passport#passportshare) |  |  |
 
 **Indexes & constraints:** `@@index([email])` · `@@index([role])` · `@@index([isDeleted])`
 
@@ -201,3 +223,22 @@ erDiagram
 | `action` | `String` |  |  |
 | `createdAt` | `DateTime` | @default(now()) |  |
 | `metadata` | `Json?` |  |  |
+
+## AccountRetirement
+
+An admin retiring a user account, and any later restore. Retiring keeps the account and everything other people share with it; this records who did it, when and why.
+
+| Field | Type | Attributes | Notes |
+| --- | --- | --- | --- |
+| `id` | `String` | @id @default(uuid()) |  |
+| `userId` | `String` |  |  |
+| `user` | [User](#user) | relation (FK) |  |
+| `retiredByAdminId` | `String` |  |  |
+| `reason` | `String` |  |  |
+| `notified` | `Boolean` |  | Whether the user was e-mailed about it. |
+| `stripeCancelled` | `Boolean` | @default(false) | Whether a paid Stripe subscription was cancelled. |
+| `retiredAt` | `DateTime` | @default(now()) |  |
+| `restoredAt` | `DateTime?` |  |  |
+| `restoredByAdminId` | `String?` |  |  |
+
+**Indexes & constraints:** `@@index([userId, retiredAt])`

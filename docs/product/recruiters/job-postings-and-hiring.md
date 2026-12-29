@@ -41,6 +41,7 @@ stateDiagram-v2
 
 ## Managing applicants
 
+- The recruiter gets an email when someone applies or withdraws.
 - Applicants are listed **per job** and **across all jobs**.
 - The recruiter moves each application forward: Applied → Under review → Shortlisted → Interview scheduled → Interviewed → Hired. They can reject at any stage before hiring.
 - **No going back** once an interview is scheduled or done. **Hired, Rejected and Withdrawn are final.**

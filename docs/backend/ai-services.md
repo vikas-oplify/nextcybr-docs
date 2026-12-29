@@ -8,12 +8,13 @@ description: Which AI features call which model, and how AI token budgets are re
 
 ## Providers
 
-All live AI features call **OpenAI** through the official SDK. The model is set by `OPENAI_MODEL` (default **`gpt-4o-mini`**) and output size by `OPENAI_MAX_TOKENS`. Responses are requested as JSON and parsed defensively (`utils/extractMatchingJSON.js`).
+Every AI feature calls **OpenAI** through the official SDK. The model is set by `OPENAI_MODEL` (default **`gpt-4o-mini`**) and output size by `OPENAI_MAX_TOKENS`. The [Skills Passport](/features/skills-passport) uses its own model, **`gpt-5.4-mini`**. Responses are requested as JSON and parsed defensively (`utils/extractMatchingJSON.js`).
 
 | Service | Used by |
 | --- | --- |
 | `aiCoachService.js` | [Cyber Coach](/features/cyber-coach): sessions, quizzes, exams, flashcards, scenarios, logs, labs, assessments, interview prep, grading, safety routing |
 | `resumeBuilderByAIService.js` | [CV builder](/features/resume-builder): generate, upload-parse (PDF text extraction), enhance, assess |
+| `lib/skillsPassport/ai` | [Skills Passport](/features/skills-passport): pathways, courses, lessons, tutor, case design, coaching |
 | `aiCareerPathService.js` | [Roadmaps](/features/career-roadmaps): generation, persistence, comparison |
 | `aiJobMatchingService.js` | AI job search |
 | `aiMentorMatchingService.js` | AI mentor match |
@@ -64,6 +65,23 @@ sequenceDiagram
 | `CUSTOM_PROMPT` | 2,000 (record only) | `COACH_GRADE` | 2,000 |
 
 Reserving up front closes the race the older two-step check-then-deduct had. The estimates are content constants in `middlewares/aiUsage.js`, not plan policy.
+
+The Skills Passport doesn't use this ledger. NexGen has its own wallet (`NEXGEN_TOKENS_DAILY`, `NEXGEN_TOKENS_MONTHLY`, plus bought tokens) and a daily spend budget.
+
+## Streaming
+
+With `?stream=1`, CV generate, enhance and assess, job match runs and candidate search answer as newline-delimited JSON, so the UI can show progress and the connection stays open:
+
+| Event | Meaning |
+| --- | --- |
+| `ping` | Keep-alive, every 15 s |
+| `progress` | What the server is doing now |
+| `retry` | The model call is being tried again |
+| `delta` | A piece of text (CV only) |
+| `done` | The final result |
+| `error` | It failed. The quota and tokens are given back. |
+
+If the browser disconnects, a running model call is stopped. A CV whose generation has already finished is still saved as a draft.
 
 ## Business-action quotas on top of tokens
 

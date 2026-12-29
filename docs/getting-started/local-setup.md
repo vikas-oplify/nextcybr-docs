@@ -25,19 +25,20 @@ npx prisma generate
 npx prisma migrate dev   # applies prisma/migrations to your local DATABASE_URL
 npx prisma db seed       # base seed (prisma/seed.js)
 node prisma/seedEntitlementSystem.js   # plans, feature definitions, default limits
+node prisma/seedSkillsPassportCases.js  # Skills Passport practice cases
 npm run dev              # predev writes .env from Doppler, then nodemon server.js
 ```
 
-In a second terminal, run the queue worker. Without it, emails and scheduled sweeps are queued but never processed:
+In a second terminal, run the queue worker. Without it, emails, scheduled sweeps and Skills Passport generation are queued but never processed:
 
 ```bash
 npm run worker
 ```
 
-To avoid the second process, set `ENABLE_INLINE_WORKERS=true` and `app.js` runs both workers inside the dev server.
+To avoid the second process, set `ENABLE_INLINE_WORKERS=true` and `app.js` runs the workers inside the dev server. `npm run dev` rewrites `.env` from Doppler each time, so set local overrides in your Doppler config, not in `.env`.
 
 :::caution Seeds
-`seedEntitlementSystem.js` is idempotent (upserts) and must never be replaced by a wipe-and-recreate. `Plan` rows are referenced by every subscription. Optional seeds: `seedTestAccounts.js` (QA accounts on each tier), `seedMentorTestData.js`, and the `seed*PlanCopy.js` marketing-copy seeds.
+`seedEntitlementSystem.js` is idempotent (upserts), but it **resets every plan to the seeded values**, so never run it against a shared database that admins have edited. It must never be replaced by a wipe-and-recreate either. `Plan` rows are referenced by every subscription. Optional seeds: `seedTestAccounts.js` (QA accounts on each tier), `seedMentorTestData.js`, and the `seed*PlanCopy.js` marketing-copy seeds.
 :::
 
 ## 2. Portal
@@ -49,7 +50,7 @@ cp .env.example .env.local   # or pull from the portal's Doppler project
 npm run dev                  # next dev --turbopack on :3000
 ```
 
-Key variables: `NEXT_PUBLIC_API_URL` (browser API base: `/api/v1/client` in production, where nginx serves the API on the same origin; locally, point it at your API, e.g. `http://localhost:<PORT>/api/v1/client`), `BACKEND_API_URL` (absolute URL for server-side fetches), `NEXT_PUBLIC_SOCKET_API_URL`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, and the LinkedIn client and redirect. `NEXT_PUBLIC_SHOW_COMING_SOON_PAGE` / `NEXT_PUBLIC_COMING_SOON_HOSTS` switch on the coming-soon gate.
+Key variables: `NEXT_PUBLIC_API_URL` (browser API base: `/api/v1/client` when deployed, where nginx serves the API on the same origin; locally, point it at your API, e.g. `http://localhost:<PORT>/api/v1/client`), `BACKEND_API_URL` (absolute URL for server-side fetches), `NEXT_PUBLIC_SOCKET_API_URL`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID`, and the LinkedIn client and redirect. `NEXT_PUBLIC_SHOW_COMING_SOON_PAGE` / `NEXT_PUBLIC_COMING_SOON_HOSTS` switch on the coming-soon gate.
 
 ## 3. Admin portal
 
@@ -67,8 +68,8 @@ Admin accounts are separate from portal users. Ask an existing admin to provisio
 | Repo | Command |
 | --- | --- |
 | server | `npm run format:check && npm test` |
-| portal | `npm run check && npm test` (Prettier + ESLint, Vitest) |
-| admin | `npm run format:check && npm run lint && npm test` |
+| portal | `npm run check && npm test && npm run test:e2e` (Prettier, ESLint and theme check, Vitest, Playwright) |
+| admin | `npm run format:check && npm run lint && npm test && npm run test:e2e` |
 
 These mirror the CI jobs. See [Testing & quality](/operations/testing).
 

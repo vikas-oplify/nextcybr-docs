@@ -42,6 +42,7 @@ Rules enforced by the server:
 
 - **OTP first.** `sign-up` fails unless the email completed `verify-otp` in the last **30 minutes**. The verification is used up on success.
 - **OTP limits.** Codes last **10 minutes**. **5** wrong guesses lock the email for **15 minutes**, and resends have a wait period.
+- **Names.** 2–20 characters: letters, spaces, hyphens, apostrophes and full stops.
 - **Strict body.** Only `firstName`, `lastName`, `email`, `password`, `role`, plus an optional browser `timezone` (used for daily quota resets). Unknown fields are rejected.
 - **Role and approval.** `STUDENT` accounts are approved immediately. `COMPANY` and `MENTOR` accounts start unapproved (see [approvals](./onboarding-approvals)).
 - **Plan.** Every new user gets a `Subscription` on the Free plan.
@@ -50,19 +51,32 @@ Rules enforced by the server:
 
 | Method | Endpoint | Notes |
 | --- | --- | --- |
-| Email + password | `POST /api/v1/client/auth/sign-in` | Body `{ email, password, role }`. A role mismatch returns a "registered as …" error. Deactivated or deleted accounts are refused. |
-| Google | `POST /api/v1/client/auth/google` | Verifies the Google ID token (`google-auth-library`, `GOOGLE_CLIENT_ID`). |
-| LinkedIn | `POST /api/v1/client/auth/linkedin/callback` | Exchanges the OAuth code using `LINKEDIN_*` env vars. Portal callback page: `LinkedInCallback`. |
-| Admin | `POST /api/v1/admin/auth/sign-in` | Separate `Admin` table. Admin accounts are provisioned by the team. |
+| Email + password | `POST /api/v1/client/auth/sign-in` | Body `{ email, password, role }`. After the right password only: a role mismatch returns a "registered as …" error, and deactivated or deleted accounts are refused. |
+| Google | `POST /api/v1/client/auth/google` | Verifies the Google ID token (`google-auth-library`, `GOOGLE_CLIENT_ID`). The Google email must be verified. |
+| LinkedIn | `POST /api/v1/client/auth/linkedin/callback` | Exchanges the OAuth code using `LINKEDIN_*` env vars. The LinkedIn email must be verified. Portal callback page: `LinkedInCallback`. |
+| Admin | `POST /api/v1/admin/auth/sign-in` | Separate `Admin` table. Admin accounts are provisioned by the team. Supports an emailed code as a second step. |
 
 A new-device sign-in queues a `LOGIN_ALERT` email.
+
+### Too many attempts
+
+Sign-in allows **5** tries per 15 minutes for one email from one network, and more overall per network. Codes, password reset and social sign-in have their own limits. Beyond them the API answers **429**.
+
+There is no account lock. After **10** failed sign-ins for an email within an hour, the right password also needs a **6-digit code** sent to that email:
+
+| Code | Meaning |
+| --- | --- |
+| `LOGIN_CODE_REQUIRED` | The password was right. A code was emailed. |
+| `LOGIN_CODE_INVALID` | Wrong or expired code |
+
+A login code lasts **10 minutes**, allows **5** tries, and can be sent again after **60 seconds**.
 
 ## Tokens & cookies
 
 | Token | Lifetime | Where |
 | --- | --- | --- |
 | Access token (JWT, HS256) | **15 min** | `accessToken` httpOnly cookie, or `Authorization: Bearer` |
-| Refresh token (JWT) | JWT and session valid **7 days**. The portal cookie lasts **6 hours** and is re-issued on each refresh, so a portal session ends after about 6 idle hours. | `refreshToken` httpOnly cookie, stored on `LoginSession.refreshToken` |
+| Refresh token (JWT) | JWT and session valid **7 days**. The portal cookie lasts **6 hours** and is re-issued on each refresh, so a portal session ends after about 6 idle hours. | `refreshToken` httpOnly cookie, stored on `LoginSession` only as a hash |
 
 Each access token carries `{ id, role, sessionId }`. On every request, [`authMiddleware`](/backend/auth-security):
 
@@ -73,7 +87,7 @@ Each access token carries `{ id, role, sessionId }`. On every request, [`authMid
 
 ### Refresh rotation
 
-`POST /auth/refresh` rotates the refresh token every time. The previous token stays valid for a **60-second grace window** (`previousRefreshToken`), so parallel tabs refreshing at the same moment don't log each other out. An unknown token, or one outside the grace window, clears both cookies.
+`POST /auth/refresh` rotates the refresh token every time. The previous token stays valid for a **60-second grace window** , so parallel tabs refreshing at the same moment don't log each other out. An unknown token, or one outside the grace window, clears both cookies.
 
 ```mermaid
 stateDiagram-v2
@@ -100,7 +114,7 @@ Revocation takes effect immediately: the session cache is invalidated on every `
 
 ## Password reset
 
-`POST /auth/forgot-password` emails a reset link (`/auth/reset-password/[token]`). `POST /auth/reset-password/:token` sets the new password.
+`POST /auth/forgot-password` emails a reset link (`/auth/reset-password/[token]`). The reply is the same whether or not the account exists. `POST /auth/reset-password/:token` sets the new password.
 
 ## Portal behaviour
 

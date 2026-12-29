@@ -17,7 +17,7 @@ Route groups `(static)` and `(protected)` don't appear in URLs. The Edge `middle
 
 ### Sidebar menu by role
 
-From `components/navigation/SideBar.js`.
+From `components/navigation/SideBar.js`. Candidates whose plan has no Skills Passport see one "Skills Passport" item that opens `/skills/upgrade` instead of the group.
 
 ### STUDENT
 
@@ -25,13 +25,16 @@ From `components/navigation/SideBar.js`.
 | --- | --- |
 | Dashboard | `/dashboard` |
 | My NextGen CV | `/resume-builder` |
-| Cyber Coach | `/cyber-coach` |
+| Skills Passport › Journey | `/skills` |
+| Skills Passport › My Training | `/skills/training` |
+| Skills Passport › Skill Assessments | `/skills/assessments` |
+| Skills Passport › View Passport | `/skills/passport` |
 | Personalized Roadmap | `/roadmap` |
 | Mentorship | `/mentorship` |
 | Challenges | `/challenges` |
 | Jobs | `/jobs` |
 | Companies | `/companies` |
-| Chats | `/messages` |
+| Messages | `/messages` |
 | Notifications | `/notifications` |
 | Payment & Finances | `/payments` |
 | Support & Help | `/support-help` |
@@ -44,10 +47,10 @@ From `components/navigation/SideBar.js`.
 | Dashboard | `/dashboard` |
 | Job Postings | `/add-new-job` |
 | Candidate Search | `/candidates` |
-| Short Listings | `/shortlistings` |
+| Shortlistings | `/shortlistings` |
 | Saved Searches | `/saved-searches` |
 | Hired Candidates | `/hired-candidates` |
-| Messaging | `/messages` |
+| Messages | `/messages` |
 | Notifications | `/notifications` |
 | Payment & Finances | `/payments` |
 | Support & Help | `/support-help` |
@@ -59,11 +62,11 @@ From `components/navigation/SideBar.js`.
 | --- | --- |
 | Dashboard | `/dashboard` |
 | Candidate Search | `/candidates` |
-| Short Listings | `/shortlistings` |
+| Shortlistings | `/shortlistings` |
 | Services | `/mentor/services` |
 | Sessions | `/mentor/sessions` |
-| Availabilty | `/mentor/availability` |
-| Messaging | `/messages` |
+| Availability | `/mentor/availability` |
+| Messages | `/messages` |
 | Earnings & Plan | `/payments` |
 | Notifications | `/notifications` |
 | Support & Help | `/support-help` |
@@ -85,6 +88,7 @@ From `components/navigation/SideBar.js`.
 | `/for-job-seeker` | `app/(static)/for-job-seeker/page.js` |
 | `/for-mentor` | `app/(static)/for-mentor/page.js` |
 | `/for-recruiter` | `app/(static)/for-recruiter/page.js` |
+| `/passport/[token]` | `app/(static)/passport/[token]/page.js` |
 | `/privacy-policy` | `app/(static)/privacy-policy/page.js` |
 | `/public-profile/[id]` | `app/(static)/public-profile/[id]/page.js` |
 | `/terms-and-conditions` | `app/(static)/terms-and-conditions/page.js` |
@@ -133,10 +137,23 @@ From `components/navigation/SideBar.js`.
 | `/plans` | `app/(protected)/plans/page.js` |
 | `/profile` | `app/(protected)/profile/page.js` |
 | `/resume-builder` | `app/(protected)/resume-builder/page.js` |
+| `/resume-builder/[draftId]` | `app/(protected)/resume-builder/[draftId]/page.js` |
 | `/roadmap` | `app/(protected)/roadmap/page.js` |
 | `/saved-searches` | `app/(protected)/saved-searches/page.js` |
 | `/settings` | `app/(protected)/settings/page.js` |
 | `/shortlistings` | `app/(protected)/shortlistings/page.js` |
+| `/skills` | `app/(protected)/skills/page.js` |
+| `/skills/ai` | `app/(protected)/skills/ai/page.js` |
+| `/skills/assessments` | `app/(protected)/skills/assessments/page.js` |
+| `/skills/assessments/[attemptId]` | `app/(protected)/skills/assessments/[attemptId]/page.js` |
+| `/skills/explore` | `app/(protected)/skills/explore/page.js` |
+| `/skills/explore/[slug]` | `app/(protected)/skills/explore/[slug]/page.js` |
+| `/skills/nexgen` | `app/(protected)/skills/nexgen/page.js` |
+| `/skills/passport` | `app/(protected)/skills/passport/page.js` |
+| `/skills/training` | `app/(protected)/skills/training/page.js` |
+| `/skills/training/[skillSlug]` | `app/(protected)/skills/training/[skillSlug]/page.js` |
+| `/skills/training/[skillSlug]/cases/[caseId]` | `app/(protected)/skills/training/[skillSlug]/cases/[caseId]/page.js` |
+| `/skills/upgrade` | `app/(protected)/skills/upgrade/page.js` |
 | `/support-help` | `app/(protected)/support-help/page.js` |
 | `/update-profile` | `app/(protected)/update-profile/page.js` |
 
@@ -164,7 +181,7 @@ export const PUBLIC_PATHS = [
   "/terms-of-use",
 ];
 
-export const PUBLIC_PREFIXES = ["/blogs/", "/public-profile/"];
+export const PUBLIC_PREFIXES = ["/blogs/", "/public-profile/", "/passport/"];
 
 // Auth-only: guests only — authenticated users get bounced to /dashboard.
 export const AUTH_ONLY_PATHS = ["/auth/sign-in", "/auth/sign-up", "/auth/forgot-password"];
@@ -196,6 +213,8 @@ export const ROLE_ROUTES = {
   "/mentorship": [STUDENT],
   "/jobs/ai-suggested-jobs": [STUDENT],
   "/myjobs": [STUDENT],
+  "/skills": [STUDENT],
+  "/challenges": [STUDENT],
 
   "/add-new-job": [COMPANY],
   "/hired-candidates": [COMPANY],
@@ -257,6 +276,10 @@ All routes except `/signin` render inside the authenticated layout guarded by `P
 | `/payouts` | `PayoutList` |
 | `/payouts/:payoutId` | `PayoutDetail` |
 | `/payout-accounts` | `PayoutAccounts` |
+| `/wise-payouts` | `WisePayouts` |
+| `/nexgen-ai-spend` | `NexGenAiSpend` |
+| `/passport-content` | `PassportContent` |
+| `/passport-content/:caseId` | `PassportCaseReview` |
 | `/mentorship-activity` | `MentorshipActivityScreen` |
 | `/support` | `SupportTicketListing` |
 | `/support/ticket` | `SupportRequestScreen` |

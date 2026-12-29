@@ -8,7 +8,7 @@ description: Real-time conversations with role-based rules and limits, presence 
 
 <FeatureMeta
   roles={["STUDENT", "COMPANY", "MENTOR"]}
-  portal={<><code>/messages</code> (<code>components/chat</code>) · <code>/notifications</code> · <code>NotificationsPanel</code></>}
+  portal={<><code>/messages</code> (<code>components/messages</code>) · <code>/notifications</code> · <code>NotificationsPanel</code></>}
   server={<><code>modules/conversation</code> · <code>utils/socket.js</code> · notification endpoints in each role router · <code>workers/email.worker.js</code></>}
   models={<><code>Conversation</code> · <code>ConversationParticipant</code> · <code>Message</code> · <code>Notification</code> · <code>NotificationPreference</code></>}
   plan={<><code>MENTOR_MESSAGING_UNRESTRICTED</code> · <code>MENTOR_NEW_CONVERSATIONS_MONTHLY</code> · <code>COMPANY_NEW_SOURCED_CONVERSATIONS_DAILY</code></>}
@@ -43,9 +43,9 @@ REST endpoints load data: `GET /conversation/list`, `/unread-count`, `/:id`, `/:
 | Client emits | Server emits | Purpose |
 | --- | --- | --- |
 | `join_conversation` / `leave_conversation` | `chat_error` | Join the `conv:<id>` room (participants only) |
-| `send_message` | `receive_message` | Zod-validated, persisted, delivered to the room and the recipient's `user:<id>` room |
+| `send_message` (ack) | `receive_message` | Safe to retry with the same `messageId`. Zod-validated, persisted, delivered to the room and the recipient's `user:<id>` room |
 | `mark_read` | `messages_read` | Read receipts (`MessageStatus` `SENT` → `READ`) |
-| `typing_start` / `typing_stop` | `user_typing` / `user_stop_typing` | Typing indicators |
+| `typing_start` / `typing_stop` | `user_typing` / `user_stop_typing` | Typing indicators, only in joined conversations |
 | `get_online_status` (ack) | `user_online` / `user_offline` / `user_last_seen_updated` | Presence, pushed to chat partners |
 | — | `notification` | Live notification push to `user:<id>`, `admins` or `users` |
 
@@ -64,7 +64,7 @@ In-app `Notification` rows (type `SYSTEM`, `JOB_APPLICATION`, `JOB_STATUS_CHANGE
 
 ## Emails
 
-Transactional emails go through the BullMQ `email` queue (welcome, OTP, login alert, approvals, job, interview, session and webinar events, payouts, support). Two scheduled digests run in the worker:
+Transactional emails go through the BullMQ `email` queue (welcome, OTP, login alert, approvals, job, application, interview, session and webinar events, refunds, renewals, payouts, support). Two scheduled digests run in the worker:
 
 - **Weekly summary**: Sundays 00:00.
 - **Job alert digest**: daily at 08:00. Each candidate gets it on their plan's cadence (`JOB_ALERT_FREQUENCY_DAYS`, Free every 7 days) if `jobAlerts` is on.

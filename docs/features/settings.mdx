@@ -1,7 +1,7 @@
 ---
 title: Account settings
 sidebar_position: 17
-description: Contact details, profile visibility, notification preferences, security (password and sessions) and account deactivation.
+description: Contact details, profile visibility, email preferences, security (password and sessions), deactivation and admin retirement.
 ---
 
 # Account settings
@@ -13,13 +13,15 @@ description: Contact details, profile visibility, notification preferences, secu
   models={<><code>NotificationPreference</code> · role profile (contact, visibility) · <code>LoginSession</code></>}
 />
 
-| Tab | Endpoints | Rules |
+Settings is one page with four sections: **Security**, **Email**, **Privacy** and **Account**.
+
+| Area | Endpoints | Rules |
 | --- | --- | --- |
 | Contact details | `GET/PUT /settings/account/contact-details` | Phone needs a country code. Alternate phone and email are validated, and the alternate email can't be the primary one. Only the fields sent are updated. |
 | Profile visibility | `GET/PUT /settings/account/profile-visibility` | `PUBLIC` / `PRIVATE`. Controls the [public profile](./profiles#who-sees-what). |
 | Notification preferences | `GET/PUT /settings/notification/preferences` | See below |
 | Security | `POST /auth/change-password`, `GET /auth/sessions`, `DELETE /auth/sessions/logout`, `POST /auth/sessions/logout-all` | See [Authentication](./authentication#device-sessions) |
-| Deactivate | `POST /settings/account/deactivate` | Sets the user `INACTIVE`, revokes **all** sessions in one transaction, clears cookies and queues `ACCOUNT_DEACTIVATED`. Sign-in is refused afterwards, and support can reactivate. |
+| Deactivate | `POST /settings/account/deactivate` | Sets the user `INACTIVE`, revokes **all** sessions in one transaction, clears cookies and queues `ACCOUNT_DEACTIVATED`. Sign-in is refused afterwards, and an admin can reactivate the account. |
 
 ## Notification preferences
 
@@ -27,11 +29,21 @@ description: Contact details, profile visibility, notification preferences, secu
 
 | Flag | Controls |
 | --- | --- |
-| `productUpdates` | Application status emails ("Application updates") |
+| `productUpdates` | Application and interview emails ("Application updates") |
 | `jobAlerts` | The job alert digest |
 | `activity` | Activity notifications |
 | `promotions` | Promotional email |
 | `newsletter` | Newsletter |
 | `security` | Security email. **Always forced on by the server.** |
 
-**API:** [Settings](/reference/api/settings)
+## Retiring an account (admin)
+
+An admin can close an account from the user's page: `POST /admin/users/:id/retire`, with a reason (3–500 characters) and an optional email to the user.
+
+1. A paid Stripe subscription is cancelled **immediately, before anything else**. If Stripe refuses, nothing changes (`STRIPE_CANCEL_FAILED`).
+2. The account is closed and every session ends.
+3. The email is freed for a new sign-up. Everything else is kept.
+
+`POST /admin/users/:id/restore` undoes it, or reactivates an account the user deactivated. It's refused if someone has signed up with the email since (`EMAIL_IN_USE`). A cancelled subscription isn't brought back.
+
+**API:** [Admin](/reference/api/admin) · [Settings](/reference/api/settings)

@@ -27,7 +27,7 @@ erDiagram
 | `PlanFeatureValue` | For one plan × feature: `enabled`, `limitValue`, `isUnlimited` |
 | `UsageCounter` | `userId` × `featureKey` × period window → `count` |
 
-Seeded by `prisma/seedEntitlementSystem.js` (idempotent upserts). Current defaults: [Plans & feature matrix](/reference/plans).
+Seeded by `prisma/seedEntitlementSystem.js` (idempotent upserts that reset values to the defaults). Skills Passport features are added on deploy by the create-only `seedSkillsPassportEntitlements.js`, which leaves admin edits alone. Current defaults: [Plans & feature matrix](/reference/plans).
 
 ## Three kinds of feature
 
@@ -35,7 +35,7 @@ Seeded by `prisma/seedEntitlementSystem.js` (idempotent upserts). Current defaul
 | --- | --- | --- | --- |
 | **Toggle** | `BOOLEAN` | `requireFeature(key)` or `isFeatureEnabled()` | `COMPANY_JOB_TEMPLATES` |
 | **Consumption** (quota) | `NUMERIC`, `DAILY` / `SEVEN_DAY_ROLLING` / `THIRTY_DAY_ROLLING` / `MONTHLY_CALENDAR` / `BILLING_CYCLE` | `requireAndConsume(key, amount)` or `checkAndConsume()` | `CV_GENERATION_MONTHLY` |
-| **Capacity** | `NUMERIC`, `NONE` | Caller counts live rows and compares with `getEntitlement().limitValue` | `COMPANY_ACTIVE_JOB_POSTINGS` |
+| **Capacity** | `NUMERIC`, `NONE` | Caller counts live rows and compares with `getEntitlement().limitValue` | `COMPANY_ACTIVE_JOB_POSTINGS`, `CV_DRAFTS_MAX` |
 
 **A missing `PlanFeatureValue` means disabled, not unlimited.** If a user has no plan, the Free plan for their role is used.
 

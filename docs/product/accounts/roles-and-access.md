@@ -15,7 +15,7 @@ description: Who the users are, how accounts are created and verified, and what 
 | **Mentor** | An industry professional selling time | Publish services before approval |
 | **Admin** | NextCybr staff, in a separate admin portal | Use the main portal. Admin accounts are separate. |
 
-An account has **exactly one role, chosen at sign-up, and it can't be changed**. Signing in asks for the account type, and choosing the wrong one gives a "this account is registered as …" message.
+An account has **exactly one role, chosen at sign-up, and it can't be changed**. Signing in asks for the account type, and choosing the wrong one gives a "this account is registered as …" message, but only after the right password.
 
 ## Sign-up and verification
 
@@ -23,7 +23,8 @@ An account has **exactly one role, chosen at sign-up, and it can't be changed**.
 - **5 wrong codes lock that email for 15 minutes.** Resending has a short wait.
 - After verifying, the user has **30 minutes** to finish creating the account.
 - An email can only be registered once.
-- Google and LinkedIn sign-in are also available.
+- Names are 2–20 characters: letters, spaces, hyphens, apostrophes and full stops.
+- Google and LinkedIn sign-in are also available, for emails verified with them.
 - Every new account starts on the **Free plan** and gets a welcome email.
 
 ## Approval
@@ -63,6 +64,12 @@ Each role fills in its profile right after sign-up. Until that's done, the app k
 - Users can see every signed-in device and sign out one device or all of them.
 - Changing the password signs out other devices.
 - An idle session in the portal ends after about **6 hours**.
+
+## Failed sign-ins
+
+- **5 tries per 15 minutes** for one email from one network. After that the user has to wait.
+- Accounts are never locked. After **10 failed tries in an hour** for an email, the right password also needs a **6-digit code** sent to that email. It lasts 10 minutes and allows 5 tries.
+- "Forgot password" gives the same answer whether or not the account exists.
 
 ## Edge cases worth testing
 

@@ -8,8 +8,10 @@ description: Socket authentication, rooms, presence, chat events and server-push
 
 `utils/socket.js` attaches Socket.io to the HTTP server created in `server.js`. nginx forwards `/socket.io/` with WebSocket upgrade headers. Online presence is stored in a Redis hash, so it survives restarts.
 
+The Redis adapter is attached, so emits reach sockets on any process. The worker has no Socket.io server of its own. It pushes notifications from scheduled jobs through `@socket.io/redis-emitter`.
+
 :::caution Scaling beyond one instance
-pm2 runs the API in cluster mode with **`instances: 1`**. `@socket.io/redis-adapter` is installed but **not wired up**, so room broadcasts only reach sockets on the same process. Before raising the instance count, attach the Redis adapter (`io.adapter(createAdapter(pub, sub))`) and enable sticky sessions in nginx.
+pm2 runs the API in cluster mode with **`instances: 1`**. Before raising the count, enable sticky sessions in nginx.
 :::
 
 ## Connection & auth
@@ -35,11 +37,11 @@ pm2 runs the API in cluster mode with **`instances: 1`**. `@socket.io/redis-adap
 | --- | --- | --- |
 | C → S | `join_conversation` `{ conversationId }` | Checks participation, otherwise `chat_error` |
 | C → S | `leave_conversation` | |
-| C → S | `send_message` | Zod-validated. Persists a `Message`, emits `receive_message` to the conversation room and the receiver's user room. |
+| C → S | `send_message`, ack | Zod-validated. Acks `{ ok, message }` or `{ ok: false, error }`. Sending the same `messageId` again returns the saved message, so a retry never duplicates it. Persists a `Message`, emits `receive_message` to the conversation room and the receiver's user room. |
 | C → S | `mark_read` `{ conversationId }` | Marks messages `READ`, emits `messages_read` to the sender |
-| C → S | `typing_start` / `typing_stop` | Relayed as `user_typing` / `user_stop_typing` |
+| C → S | `typing_start` / `typing_stop` | Relayed as `user_typing` / `user_stop_typing`, only in rooms the socket has joined |
 | C → S | `get_online_status` `{ userId }`, ack | Returns online state and last seen |
 | S → C | `notification` | Pushed by `sendNotificationToUser`, `…ToAdmins`, `…ToAllUsers` helpers |
-| S → C | `chat_error` | Validation or permission failure |
+| S → C | `chat_error` | Validation or permission failure. Includes the `messageId` when there is one. |
 
 Conversation **creation** rules (who may start a thread, per-plan limits) are enforced by the REST endpoint `POST /conversation/start`. See [Messaging](/features/messaging).

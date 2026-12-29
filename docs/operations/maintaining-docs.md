@@ -13,23 +13,26 @@ This site lives in `nextcybr-docs`, next to the three app repos. It's a **Docusa
 | Kind | Where | How it changes |
 | --- | --- | --- |
 | **Generated reference** | `docs/reference/**`, `src/data/sync.json` | `npm run sync`. Never edit by hand. |
-| **Hand-written guides** | `docs/getting-started`, `features`, `apps`, `backend`, `operations` | Edit in a PR alongside (or after) the code change |
+| **Hand-written guides** | `docs/getting-started`, `features`, `apps`, `backend`, `operations`, `product` | Edit in a PR alongside (or after) the code change |
 
 ## Syncing from master
 
 ```bash
-npm run sync          # reads ../nextcybr-{server,portal,admin-portal} at `master`
+npm run sync                         # reads ../nextcybr-{server,portal,admin-portal} at local `master`
+SYNC_REF=origin/master npm run sync  # what's released, even if local `master` is old
 ```
+
+Run `git fetch` in each repo first. Local `master` branches are often behind, so prefer `origin/master`.
 
 `scripts/sync.mjs` reads every file with `git show master:<path>`, so it documents **master** whatever branch each repo has checked out. It generates:
 
-- **API reference**: parses `app.js` mounts and every `*.routes.js`, including roles, `requireApproved`, `requireFeature`, `requireAndConsume`, `checkAiUsage`, rate limiters and Zod validators.
-- **Data model**: parses `prisma/schema.prisma` into per-domain pages with ER diagrams, plus an enums page. Domain grouping is the `DOMAINS` table in the script. New models land in "Other" until you assign them.
+- **API reference**: parses `app.js` mounts and every `*.routes.js`, including roles, `requireApproved`, `requireFeature`, `requireAndConsume`, `checkAiUsage`, rate limiters, the Skills Passport gate and Zod validators. Middleware applied with `router.use` before a route counts too.
+- **Data model**: parses `prisma/schema.prisma` into per-domain pages with ER diagrams, plus an enums page. Domain grouping is the `DOMAINS` table in the script. New models land in "Other" until you assign them, so check for an "Other" page after a sync.
 - **Plans & feature matrix**: evaluates the `PLANS`, `FEATURES` and `VALUES` arrays in `prisma/seedEntitlementSystem.js`.
-- **Frontend route maps**: portal `app/**/page.js`, the role sidebar, and the admin `App.jsx` routes.
+- **Frontend route maps**: portal `app/**/page.js`, the role sidebar (the sync stops if it finds an empty menu), and the admin `App.jsx` routes.
 - **`src/data/sync.json`**: commit SHAs and counts, shown on the home page.
 
-Options: `REPOS_DIR=/path/to/repos` and `SYNC_REF=origin/master`. Run `git fetch` in each repo first if you use `origin/master`.
+Options: `REPOS_DIR=/path/to/repos` and `SYNC_REF=<ref>`.
 
 New routers appear on an "Other" API page until they're added to `API_GROUPS` in the script.
 

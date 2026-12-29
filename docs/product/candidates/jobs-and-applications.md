@@ -1,6 +1,6 @@
 ---
 title: Jobs & applications
-sidebar_position: 4
+sidebar_position: 5
 description: How candidates find, save and apply to jobs, and how applications progress.
 ---
 
@@ -47,6 +47,7 @@ stateDiagram-v2
 | Only recruiters move applications forward | And never backwards once an interview is scheduled or done |
 | Final states | Hired, Rejected and Withdrawn can't change |
 | Someone else is hired | The job closes and **every other open application is rejected automatically**, with a notification |
+| Applying | The candidate and the recruiter both get an email |
 | Updates | In-app notification on every status change, plus email unless "Application updates" is turned off |
 
 ## Edge cases worth testing

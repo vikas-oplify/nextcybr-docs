@@ -1,6 +1,6 @@
 ---
 title: Finding & booking mentors
-sidebar_position: 5
+sidebar_position: 6
 description: Mentor discovery, AI mentor match, booking rules, cancellations, refunds and reviews — from the candidate's side.
 ---
 
@@ -24,7 +24,7 @@ description: Mentor discovery, AI mentor match, booking rules, cancellations, re
 | Booking cutoff | Booking closes **4 hours before** the start |
 | Buffers | Mentors can keep a gap between sessions (5 min by default), so a slot right next to another booking may not be offered |
 | Price | Fixed at booking. Later price changes by the mentor don't affect it. Prices are in USD. |
-| Payment | Paid sessions are held for **15 minutes** while the candidate pays. Leaving checkout releases the slot. Free (or $0) sessions confirm instantly. |
+| Payment | Paid sessions are held for **15 minutes** while the candidate pays. Choosing the same slot again resumes the same payment. Free (or $0) sessions confirm instantly. |
 | Double booking | Impossible: two people paying for the same slot at once can't both succeed |
 | Full day | The candidate can join a **waitlist** and gets an email when a slot opens up (after a cancellation or reschedule) |
 | Request a session | From a mentor's profile, outside the calendar. Notifies the mentor and opens a chat. |
@@ -36,7 +36,7 @@ description: Mentor discovery, AI mentor match, booking rules, cancellations, re
 | Candidate cancels | Allowed up to **2 hours before** the start, with a full refund for paid sessions |
 | Mentor cancels | Full refund. Waitlisted candidates are told the slot is free. |
 | Either side reschedules | Up to 2 hours before. The new time gets the same availability checks. |
-| Candidate joins | The video room opens **30 minutes before** the start |
+| Candidate joins | The video room opens **30 minutes before** the start. The first join must be within 15 minutes after it. Someone who drops out can rejoin until 15 minutes past the end. |
 | Mentor never joins | The session is cancelled automatically and **fully refunded** |
 | Candidate never joins (mentor did) | Marked as a no-show. **No refund**, and the mentor is paid. |
 | After the session | The candidate can leave a rating and review, and the mentor is notified |

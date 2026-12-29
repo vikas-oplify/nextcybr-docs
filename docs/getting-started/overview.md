@@ -7,7 +7,7 @@ description: What NextCybr is, who uses it, and how the three codebases fit toge
 
 # Platform overview
 
-NextCybr is a cybersecurity careers platform. Candidates build a profile and CV, learn with an AI coach, follow an AI career roadmap, find mentors and apply to jobs. Recruiters post jobs and source candidates with AI. Mentors sell 1:1 sessions and webinars and get paid out through Stripe Connect. Platform admins approve accounts, run plans and billing, and handle support.
+NextCybr is a cybersecurity careers platform. Candidates build a profile and CV, learn and prove skills in the Skills Passport, follow an AI career roadmap, find mentors and apply to jobs. Recruiters post jobs and source candidates with AI. Mentors sell 1:1 sessions and webinars and get paid out through Stripe Connect or Wise. Platform admins approve accounts, run plans and billing, and handle support.
 
 This site documents **what the platform does today**, as built on the `master` branch of the three repositories.
 
@@ -17,7 +17,7 @@ This site documents **what the platform does today**, as built on the `master` b
 | --- | --- | --- | --- |
 | `nextcybr-portal` | The product: public site, auth, onboarding and the signed-in app for every role | Next.js 16 (App Router, Turbopack), React 19, Redux Toolkit, Tailwind v4, Socket.io client, Agora RTC, Stripe Elements | Candidates, recruiters, mentors, visitors |
 | `nextcybr-admin-portal` | Internal back-office | Vite 8, React 19, React Router 7, Redux Toolkit, Tailwind v4, Recharts, Tiptap | NextCybr staff |
-| `nextcybr-server` | The one API behind both frontends, plus real-time and background work | Node 22, Express 5, Prisma 7 / PostgreSQL, Redis, BullMQ, Socket.io, Stripe, OpenAI, Agora, AWS S3 | Both frontends, Stripe webhooks |
+| `nextcybr-server` | The one API behind both frontends, plus real-time and background work | Node 22, Express 5, Prisma 7 / PostgreSQL, Redis, BullMQ, Socket.io, Stripe, Wise, OpenAI, Agora, AWS S3 | Both frontends, Stripe and Wise webhooks |
 
 ```mermaid
 flowchart LR
@@ -40,8 +40,12 @@ flowchart LR
   API --> S3[(AWS S3)]
   API --> Stripe
   Stripe -- webhooks --> API
+  API --> Wise
+  Wise -- webhooks --> API
   API --> OpenAI
+  W --> OpenAI
   API --> Agora
+  API --> LAB[Lab broker<br/>separate host]
 ```
 
 ## Feature map
@@ -54,7 +58,8 @@ flowchart LR
 | [Jobs & applications](/features/jobs-applications) | applies | posts | | views |
 | [Recruiter tools](/features/recruiter-tools) | | ✓ | shortlists, search | |
 | [Live interviews](/features/interviews) | joins | schedules | | |
-| [AI Cyber Coach](/features/cyber-coach) | ✓ | | | |
+| [Skills Passport](/features/skills-passport) | ✓ (Pro, Pro Plus) | views on profiles | views on profiles | reviews content |
+| [AI Cyber Coach](/features/cyber-coach) | by link | | | |
 | [NextGen CV builder](/features/resume-builder) | ✓ | | | |
 | [Career roadmaps](/features/career-roadmaps) | ✓ | | | |
 | [AI matching](/features/ai-matching) | jobs, mentors | candidates | mentees | |

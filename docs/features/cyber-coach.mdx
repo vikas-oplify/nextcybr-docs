@@ -6,6 +6,10 @@ description: The AI tutor — nine learning modes across eight tracks and 25+ ce
 
 # AI Cyber Coach
 
+:::note
+Cyber Coach is no longer in the sidebar. `/cyber-coach` still works by link. New learning features go into the [Skills Passport](./skills-passport).
+:::
+
 Cyber Coach is an AI tutor for cybersecurity. A candidate picks a **track**, a **mode** and a **level**, optionally a target certification, and the coach generates training content, questions or scenarios and grades the answers.
 
 <FeatureMeta
@@ -39,7 +43,7 @@ Cyber Coach is an AI tutor for cybersecurity. A candidate picks a **track**, a *
 | Mode | Start | Finish |
 | --- | --- | --- |
 | Learn a Topic | `POST /coach/session` | Complete on generation (markdown lesson) |
-| Take a Quiz | `POST /coach/quiz/start` | `POST /coach/quiz/submit` (scored locally) |
+| Take a Quiz | `POST /coach/quiz/start` | `POST /coach/quiz/answer` per question, then `POST /coach/quiz/submit` |
 | Mock Exam Practice | `POST /coach/mock-exam/start` | `POST /coach/mock-exam/submit` |
 | Flashcards | `POST /coach/flashcards/start` | `POST /coach/flashcards/review` |
 | Practice Scenario | `POST /coach/scenario/start` | `POST /coach/scenario/grade` (AI-graded) |
@@ -77,17 +81,19 @@ sequenceDiagram
   S->>AI: Generate quiz
   AI-->>S: JSON
   S->>S: Settle tokens · persist CoachSession/messages
-  S-->>P: Quiz + sessionId
+  S-->>P: Questions without answers + sessionId
   C->>P: Answers
-  P->>S: POST /coach/quiz/submit
+  P->>S: POST /coach/quiz/answer (feedback per question)
+  P->>S: POST /coach/quiz/submit (sessionId + answers)
   S->>S: Score · CoachActivity · CoachProgress avg · milestone check
 ```
 
 - **Safety.** `POST /coach/route` screens the prompt and suggests a track and mode. A request the safety check redirects (`{ blocked: true }`) doesn't use an interaction.
 - **Interactions.** On Candidate Free, each AI-generating action uses one interaction: **4 per 30 days, at most 1 per 7 days**. Paid plans have no interaction limit and are governed by AI tokens. The interaction is reserved up front and refunded if no AI response is produced.
+- **Scoring is on the server.** A start call saves the exercise and sends it **without the answers**. Submit and grade calls take only the `sessionId` and the candidate's answers; track, certification and goal come from the saved session. Each exercise is scored **once**: submitting again returns the saved result and uses no tokens. For quizzes, the first answer to each question counts. Sessions started before this change can't be scored and return 409.
 - **AI tokens.** Every start action and the four AI grading routes reserve an estimated cost (2,000–4,000 tokens, see [AI services](/backend/ai-services)), then settle to actual usage.
 - **Progress.** Scores update `CoachProgress` (per-track averages). Scores of **70+** earn milestones (`CoachMilestone`). Weak topics flagged during grading are counted in `CoachWeakArea` (per topic, with last-seen time) and drive `GET /coach/recommendations`.
-- **Transcripts.** Exchanges are stored as `CoachSession` + `CoachMessage`, so finished sessions can be reviewed (`GET /coach/sessions`, `GET /coach/sessions/:id`). Submit and grade calls link to a session only when a `sessionId` is sent, so older clients still work.
-- **Push to profile.** `POST /coach/push-to-profile` copies skills from passed tracks and earned certifications onto the candidate's profile.
+- **Transcripts.** Exchanges are stored as `CoachSession` + `CoachMessage`, so finished sessions can be reviewed (`GET /coach/sessions`, `GET /coach/sessions/:id`).
+- **Push to profile.** `POST /coach/push-to-profile` copies skills from passed tracks and earned certifications onto the candidate's profile. Only exercises scored by the server count.
 
 **API:** [AI Cyber Coach](/reference/api/coach)

@@ -82,7 +82,7 @@ Rules from `jobApplication.controller.js`:
 - **Final states.** `REJECTED`, `HIRED` and `WITHDRAWN` can't change.
 - **Withdraw.** Only the candidate can withdraw, and only from `APPLIED` or `SHORTLISTED`. The company is notified.
 - **Ownership.** Only the company that owns the job can change its applications.
-- **Notifications.** Each status change notifies the candidate in-app and queues an `APPLICATION_STATUS_CHANGED` email, unless they turned off "Application updates" (the `productUpdates` preference). Shortlisting also sends `CANDIDATE_SHORTLISTED`.
+- **Notifications.** Each status change notifies the candidate in-app and queues an `APPLICATION_STATUS_CHANGED` email, unless they turned off "Application updates" (the `productUpdates` preference). Shortlisting also sends `CANDIDATE_SHORTLISTED`. Applying emails both the candidate (`APPLICATION_SUBMITTED`) and the recruiter (`APPLICATION_RECEIVED`), and withdrawing emails the recruiter (`APPLICATION_WITHDRAWN`). All of them follow the same preference.
 
 ### Hiring
 

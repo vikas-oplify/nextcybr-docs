@@ -12,7 +12,9 @@ Each audience has its own plan ladder. These are the **launch defaults**. The Ne
 
 | | Free | Pro ($19/mo) | Pro Plus ($29/mo) |
 | --- | :-: | :-: | :-: |
+| **Skills Passport** ([limits](./candidates/skills-passport.md#limits-by-plan)) | — | ✓ | ✓ |
 | **NextGen CV**: CV creations / 30 days | 1 | Unlimited | Unlimited |
+| CVs saved at once | 1 | 5 | 10 |
 | AI CV assessments / 30 days | 1 | Unlimited | Unlimited |
 | All CV templates | — | ✓ | ✓ |
 | AI section enhancer | — | ✓ | ✓ |
@@ -73,6 +75,7 @@ Recruiter screens show AI allowance as *searches and match runs remaining*, neve
 | Active webinars | 2 | Unlimited |
 | Archive services (instead of only deactivating) | — | ✓ |
 | Discount codes candidates can use at checkout | — | ✓ |
+| Discounted price on a service | — | ✓ |
 | Listed first in the mentor directory | — | ✓ |
 | Advanced earnings analytics | — | ✓ |
 | Full candidate profile views / month | 25 | 250 |
@@ -98,6 +101,8 @@ Recruiter screens show AI allowance as *searches and match runs remaining*, neve
 | Start a second checkout while subscribed | Blocked, even while a payment is being retried |
 | **Payment fails** on renewal | The user gets an email and Stripe retries. The plan ends if retries fail. |
 | **Discount code** (created by the NextCybr team) | Applies to the first invoice only. It's only counted as used once checkout actually completes. |
+| **Yearly renewal** | The user gets an email before a yearly plan renews automatically |
+| **Account retired by the team** | The subscription is cancelled immediately |
 | **Country pricing** | If the team has set a price for the user's country, plan pages and checkout use it. Otherwise the base price applies. |
 
 Users see plan, renewal date and invoices under **Payment & Finances**, and remaining allowances on usage cards across the app.

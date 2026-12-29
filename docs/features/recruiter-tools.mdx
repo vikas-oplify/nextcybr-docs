@@ -36,6 +36,8 @@ There are two independent limits: a **daily match-run count** and the recruiter'
 
 `GET /company/candidates/search?q=…` is free-text AI search over candidate profiles. It counts against `COMPANY_AI_CANDIDATE_SEARCH_MONTHLY` and AI tokens. Standard, non-AI search (`GET /company/find-students`) is always available. Mentors get the same tool as **AI mentee search** (`GET /mentor/candidates/search`, `MENTOR_AI_CANDIDATE_SEARCH_MONTHLY`).
 
+Match runs and AI searches can [stream](/backend/ai-services#streaming) progress while the AI works. A failure gives the allowance back.
+
 ## Shortlists
 
 | Action | Endpoint | Rule |

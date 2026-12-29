@@ -294,6 +294,8 @@ A student asking to be notified when a slot frees up on a date that's currently 
 
 ## CalendarIntegration
 
+Not used by any code yet. Whatever builds the Google/Outlook calendar sync must encrypt accessToken and refreshToken before storing them: a refresh token is long-lived access to the user's calendar.
+
 | Field | Type | Attributes | Notes |
 | --- | --- | --- | --- |
 | `id` | `String` | @id @default(uuid()) |  |

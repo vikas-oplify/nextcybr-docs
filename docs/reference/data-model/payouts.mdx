@@ -1,12 +1,12 @@
 ---
 title: "Mentor payouts"
 sidebar_position: 6
-description: "Stripe Connect accounts, the earnings ledger and weekly payouts."
+description: "Payout accounts (Stripe Connect or Wise), the earnings ledger and payouts."
 ---
 
 # Mentor payouts
 
-Stripe Connect accounts, the earnings ledger and weekly payouts.
+Payout accounts (Stripe Connect or Wise), the earnings ledger and payouts.
 
 :::info[Generated page]
 
@@ -31,9 +31,11 @@ erDiagram
 | `id` | `String` | @id @default(uuid()) |  |
 | `userId` | `String` | @unique |  |
 | `user` | [User](./identity#user) | relation (FK) |  |
-| `provider` | `String` |  | e.g. "stripe_connect" |
-| `externalAccountId` | `String?` |  |  |
+| `provider` | `String` |  | "stripe_connect" (NZ) or "wise" (everyone else) |
+| `externalAccountId` | `String?` |  | Stripe connected account id, or the Wise recipient id. |
 | `status` | `String` | @default("pending") |  |
+| `currency` | `String?` |  | Wise only: the currency the mentor's bank account receives, and a masked label such as "INR ••1234". Wise holds the bank details themselves. |
+| `accountSummary` | `String?` |  |  |
 | `createdAt` | `DateTime` | @default(now()) |  |
 | `updatedAt` | `DateTime` | @updatedAt |  |
 
@@ -70,8 +72,17 @@ erDiagram
 | `currency` | `String` | @default("USD") |  |
 | `status` | [PayoutStatus](./enums#payoutstatus) | @default(PENDING) |  |
 | `stripeTransferId` | `String?` |  | Set once stripe.transfers.create confirms — the handle for reconciling an ambiguous transfer failure by hand. |
+| `provider` | `String` | @default("stripe_connect") |  |
+| `wiseTransferId` | `String?` |  | Wise only. The quote fixes what the mentor receives: Wise's fee comes out of `amount`, and the rest is converted at `fxRate` into `targetAmount`. |
+| `wiseQuoteId` | `String?` |  |  |
+| `wiseStatus` | `String?` |  |  |
+| `targetCurrency` | `String?` |  |  |
+| `targetAmount` | `Float?` |  |  |
+| `fxRate` | `Float?` |  |  |
+| `providerFee` | `Float?` |  |  |
+| `initiatedByAdminId` | `String?` |  | The admin who prepared a manual (Wise) payout. |
 | `initiatedAt` | `DateTime` | @default(now()) |  |
 | `completedAt` | `DateTime?` |  |  |
 | `transactions` | [MentorTransaction[]](#mentortransaction) |  |  |
 
-**Indexes & constraints:** `@@index([mentorUserId])`
+**Indexes & constraints:** `@@index([mentorUserId])` · `@@index([wiseTransferId])`

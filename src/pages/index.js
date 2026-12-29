@@ -9,7 +9,7 @@ const PERSONAS = [
     role: "STUDENT",
     title: "Candidate",
     to: "/getting-started/personas#candidate-student",
-    text: "Profile, NextGen CV builder, Cyber Coach, roadmaps, job search and applications, mentor bookings.",
+    text: "Profile, NextGen CV builder, Skills Passport, roadmaps, job search and applications, mentor bookings.",
   },
   {
     role: "COMPANY",
@@ -21,13 +21,13 @@ const PERSONAS = [
     role: "MENTOR",
     title: "Mentor",
     to: "/getting-started/personas#mentor",
-    text: "1:1 services, webinars, availability, discount codes, badges, earnings and Stripe Connect payouts.",
+    text: "1:1 services, webinars, availability, discount codes, badges, earnings and payouts by Stripe or Wise.",
   },
   {
     role: "ADMIN",
     title: "Platform admin",
     to: "/getting-started/personas#platform-admin",
-    text: "Approvals, users, plans and the feature matrix, payments, payouts, the support desk and the blog.",
+    text: "Approvals, users, plans and the feature matrix, payments, payouts, Skills Passport content, the support desk and the blog.",
   },
 ];
 
@@ -37,11 +37,12 @@ const FEATURES = [
   ["Jobs & applications", "/features/jobs-applications", "Posting, discovery, saved jobs and the application pipeline."],
   ["Recruiter tools", "/features/recruiter-tools", "AI match runs, candidate search, shortlists, notes, templates, saved searches."],
   ["Live interviews", "/features/interviews", "Scheduling, rescheduling, Agora video rooms, missed-interview sweep."],
-  ["AI Cyber Coach", "/features/cyber-coach", "Nine learning modes across eight tracks, grading, progress and milestones."],
+  ["Skills Passport", "/features/skills-passport", "NexGen pathways, practice cases, live labs, assessments and Cyber Rank."],
+  ["AI Cyber Coach", "/features/cyber-coach", "Nine learning modes across eight tracks. Reached by link only."],
   ["NextGen CV builder", "/features/resume-builder", "Generate, upload, enhance, assess and keep CV drafts."],
   ["Career roadmaps", "/features/career-roadmaps", "AI career paths, comparisons and progress tracking."],
   ["Mentorship", "/features/mentorship", "1:1 sessions, webinars, waitlists, reviews, discount codes, badges."],
-  ["Mentor payouts", "/features/mentor-payouts", "Stripe Connect onboarding, earnings ledger, weekly batches."],
+  ["Mentor payouts", "/features/mentor-payouts", "Stripe Connect and Wise payouts, earnings ledger, weekly batches."],
   ["Plans & billing", "/features/plans-billing", "Stripe subscriptions, country pricing, discounts and quotas."],
   ["Messaging & notifications", "/features/messaging", "Real-time chat rules, presence, notifications and preferences."],
 ];
@@ -55,9 +56,9 @@ const PRODUCT = [
 
 const ENGINEERING = [
   ["API reference", "/reference/api", `${sync.counts.endpoints} endpoints with roles, plan gates and AI quotas.`],
-  ["Data model", "/reference/data-model", `${sync.counts.models} Prisma models in ten domains, with ER diagrams.`],
-  ["Background jobs", "/backend/background-jobs", "Email and scheduler queues, crons and sweeps."],
-  ["Environments & deploy", "/operations/deployment", "Doppler configs, pm2, GitHub Actions and the release flow."],
+  ["Data model", "/reference/data-model", `${sync.counts.models} Prisma models in eleven domains, with ER diagrams.`],
+  ["Background jobs", "/backend/background-jobs", "Email, scheduler and generation queues, crons and sweeps."],
+  ["Environments & deploy", "/operations/deployment", "Variables, pm2, GitHub Actions and the release flow."],
 ];
 
 function formatDate(iso) {

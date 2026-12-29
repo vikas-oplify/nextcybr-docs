@@ -27,7 +27,8 @@ Mentors sell two kinds of service: **1:1 sessions** booked into their availabili
 | `PENDING_HOLD_MINUTES` | **15** (env) | How long an unpaid booking or seat is held |
 | Slot size | 30 min | Bookable start times inside an availability window |
 | `bufferTime` | per service (default 5 min) | Padding on both sides when checking overlaps |
-| Student join window | 30 min before start | 1:1 rooms |
+| Join window | 30 min before to 15 min after the start | First join of a 1:1 room |
+| Rejoin | Until 15 min after the scheduled end | Anyone who was already in the call |
 | Webinar start | 2 min before start | Host "Start webinar" unlocks |
 
 All times are stored in UTC and computed in the mentor's timezone.
@@ -40,6 +41,7 @@ A `MentorService` is either `ONE_TO_ONE` (+ `OneToOneMentorService`: duration, p
 - **Activate/deactivate.** `PATCH /mentor/service/toggle-service-status`.
 - **Archive.** `PATCH /mentor/service/toggle-archive` (Pro, `MENTOR_SERVICE_ARCHIVE`).
 - **Prices** are USD. The price is copied onto each booking, so later price edits never change history or payouts.
+- **Discounted price.** Setting one needs `MENTOR_DISCOUNT_CODES` (Pro), and it can't be above the price. If the mentor leaves Pro, it's hidden and checkout charges the full price.
 - **Discover.** Candidates browse with `GET /mentor/browse` and see stats with `GET /mentor/student-mentor-services-stats`.
 
 ## Availability
@@ -78,7 +80,7 @@ sequenceDiagram
   end
 ```
 
-Correctness comes from the transaction: it locks the service row and re-checks every active session that overlaps `[start, start + duration)` plus the buffer. A unique index is the backstop. If Stripe fails, the hold is released straight away. Abandoned holds expire through `expire-unpaid-bookings` (every 2 minutes) and become `EXPIRED`, which frees the slot.
+Correctness comes from the transaction: it locks the service row and re-checks every active session that overlaps `[start, start + duration)` plus the buffer. A unique index is the backstop. If Stripe fails, the hold is released straight away. Choosing the same unpaid slot again resumes the same payment, or releases it if the price has changed. Free bookings notify both sides too. Abandoned holds expire through `expire-unpaid-bookings` (every 2 minutes) and become `EXPIRED`, which frees the slot.
 
 ### Session lifecycle
 
@@ -96,10 +98,10 @@ stateDiagram-v2
   CONFIRMED --> CANCELLED: sweep — mentor never joined (full refund)
 ```
 
-- **Join.** `POST /mentor/services/one-to-one/join-session` checks the caller is a participant and inside the join window, records who joined (`mentorJoinedAt` / `studentJoinedAt`), and returns an Agora token. Both sides publish in a 1:1.
+- **Join.** `POST /mentor/services/one-to-one/join-session` checks the caller is a participant and inside the join window, records who joined (`mentorJoinedAt` / `studentJoinedAt`), and returns an Agora token that lasts to the scheduled end plus a buffer, and at least 30 minutes. A finished call returns `CALL_ENDED`. Both sides publish in a 1:1.
 - **End.** `POST /mentor/services/one-to-one/end-session` (mentor). Marking it `COMPLETED` and writing the ledger entry happen together, and only from `ONGOING`, so the settlement sweep can never credit a session twice.
 - **Settlement sweep** (`mark-no-show-sessions`, every 15 min) handles sessions nobody ended, from who joined: both → `COMPLETED`, mentor only → `NO_SHOW` (mentor still paid), mentor absent → cancelled and refunded.
-- **Cancel.** Mentor (`…/sessions/:id/cancel`), student (`…/student-cancel`) or admin (`POST /admin/sessions/:id/cancel`). Needs 2 h notice for users. `cancelledByRole` is recorded, paid sessions are refunded, and the waitlist is notified.
+- **Cancel.** Mentor (`…/sessions/:id/cancel`), student (`…/student-cancel`) or admin (`POST /admin/sessions/:id/cancel`). Needs 2 h notice for users. `cancelledByRole` is recorded, paid sessions are refunded (`BOOKING_REFUNDED` email), and the waitlist is notified.
 - **Reschedule.** `…/sessions/:id/reschedule` (either side) runs the same locked overlap check on the new time, emails `SESSION_RESCHEDULED`, and notifies the waitlist about the freed slot.
 - **Review.** `POST …/sessions/:id/review` (student, validated rating and comment). Updates mentor ratings and emails the mentor.
 - **Reminders.** `send-upcoming-reminders` (every 5 min) emails both sides before the start.
@@ -128,14 +130,14 @@ stateDiagram-v2
 
 - **Register** (`POST /mentor/services/webinar/register`, rate-limited) locks the webinar row and recounts seat-holding registrations, so concurrent sign-ups can't oversell capacity. A candidate who abandoned checkout resumes the same PaymentIntent instead of being blocked.
 - **Host** gets a publisher token (`start-webinar`). It can be called again while `LIVE` to get a fresh token after a dropped connection. **Viewers** get subscriber tokens (`join-webinar`), and only for a live seat. A refunded student can't join and be marked `ATTENDED`.
-- `join-webinar` returns **409** before the host starts, so the viewer page keeps polling.
+- `join-webinar` returns **409** before the host starts, so the viewer page keeps polling. A finished webinar returns `WEBINAR_ENDED`.
 - **Cancel.** The student cancels their registration (refunded if paid), or the mentor cancels the whole webinar (everyone refunded, `WEBINAR_CANCELLED` emails).
 - `reconcile-webinars` (every 5 min) completes webinars left `LIVE`, cancels and refunds webinars the host never started, and retries failed refunds.
 
 ## Discount codes & badges
 
 - **Discount codes.** Mentor Pro can create, list, edit and delete `DiscountCode`s (`MENTOR_DISCOUNT_CODES`). Students apply one at 1:1 or webinar checkout (`discountCode` on `book-session` / `webinar/register`). The checkout modals check it first with `POST /mentor/discount-codes/preview` (STUDENT, 10/min).
-  - **Price.** The code comes off the list price (`discountedPrice ?? price`): a percentage, or a flat amount capped at the price, rounded to cents. The result is stored as `Session.price` / `WebinarRegistration.price` with `discountCodeId` and `discountAmount`, so the Stripe charge, the platform fee, payouts and refunds all use the discounted amount.
+  - **Price.** The code comes off the current price (the discounted price if there is one): a percentage, or a flat amount capped at the price, rounded to cents. The result is stored as `Session.price` / `WebinarRegistration.price` with `discountCodeId` and `discountAmount`, so the Stripe charge, the platform fee, payouts and refunds all use the discounted amount.
   - **Valid when** the code belongs to the service's mentor, is active, hasn't passed the end of its `expiresAt` day, is under `maxRedemptions`, and the mentor still has `MENTOR_DISCOUNT_CODES`. Rejected if the total would land between $0 and Stripe's $0.50 minimum. A 100% code confirms the booking with no payment.
   - **Usage** (`redemptionCount`) is counted only when the checkout is confirmed (`payment_intent.succeeded`, or immediately when free), so abandoned checkouts don't use up a code. Two checkouts racing for the last use can take a code one past its limit.
   - **Webinar resume.** An unpaid webinar checkout is resumed only at the same price. Coming back with a different code (or none) cancels the old PaymentIntent and re-prices.

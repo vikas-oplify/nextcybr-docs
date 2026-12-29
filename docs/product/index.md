@@ -29,7 +29,7 @@ flowchart LR
 
 | Audience | What they come for | Plans |
 | --- | --- | --- |
-| **Candidates** | Build a strong CV, learn with the AI Cyber Coach, follow a career roadmap, find jobs, get mentored | Free · Pro · Pro Plus |
+| **Candidates** | Build a strong CV, learn and prove skills in the Skills Passport, follow a career roadmap, find jobs, get mentored | Free · Pro · Pro Plus |
 | **Recruiters** | Post cybersecurity jobs, find and assess candidates with AI, interview and hire | Free · Pro · Enterprise |
 | **Mentors** | Sell 1:1 sessions and webinars, find mentees, get paid | Free · Pro |
 | **NextCybr team** | Vet recruiters and mentors, run plans and pricing, pay mentors, support users | Admin portal |
@@ -37,7 +37,8 @@ flowchart LR
 ## How NextCybr makes money
 
 1. **Subscriptions.** Candidates, recruiters and mentors can upgrade to paid plans, billed monthly or yearly through Stripe. See [Plans & pricing](./plans-and-pricing.md).
-2. **Mentorship commission.** NextCybr keeps **15%** of every paid booking and webinar seat from mentors on the Free plan, and **10%** from mentors on Pro. The rest is paid out to the mentor weekly. See [Earnings & payouts](./mentors/earnings-and-payouts.md).
+2. **Mentorship commission.** NextCybr keeps **15%** of every paid booking and webinar seat from mentors on the Free plan, and **10%** from mentors on Pro. The rest is paid out to the mentor. See [Earnings & payouts](./mentors/earnings-and-payouts.md).
+3. **NexGen token packs.** Skills Passport learners can buy extra AI tokens. See [Skills Passport](./candidates/skills-passport.md).
 
 ## Platform-wide principles
 
@@ -47,7 +48,7 @@ These hold across every feature. Bear them in mind when you write requirements o
 | --- | --- |
 | **Plans are configuration, not code** | Every limit and paid feature lives in an admin-editable plan matrix. Numbers in this guide are the **launch defaults**. The team can change them in the admin portal without a release. |
 | **You only pay for what worked** | If an AI action or a counted action fails, the allowance it used is given back. |
-| **AI has two budgets** | Each AI action uses one unit of its own allowance (e.g. "1 CV creation") **and** some of a shared daily and 30-day AI token budget. Either one running out blocks the action. |
+| **AI has two budgets** | Each AI action uses one unit of its own allowance (e.g. "1 CV creation") **and** some of a shared daily and 30-day AI token budget. Either one running out blocks the action. The Skills Passport has its own separate token allowance. |
 | **Limits come in two kinds** | *Counters* reset on a schedule (daily, every 30 days, or each calendar month). *Caps* limit how many of something you have at once (active jobs, shortlisted candidates) and free up when you remove one. |
 | **Time zones** | Users see times in their own time zone. "Daily" allowances reset at the user's local midnight. Mentor availability uses the mentor's time zone. |
 | **The server is the referee** | Everything this guide calls a "rule" is enforced by the platform, not just hidden in the UI. Calling the API directly can't get around it. |

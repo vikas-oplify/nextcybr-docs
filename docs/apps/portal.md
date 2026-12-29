@@ -21,18 +21,20 @@ nextcybr-portal/
 │   ├── (static)/          Public site: home, about, for-*, legal, blogs, auth, public-profile
 │   ├── (protected)/       Signed-in app (layout.js wraps sidebar, sockets, guards)
 │   ├── onboarding/[id]/   Role onboarding wizard
-│   ├── layout.js · page.js · globals.css · fonts/ (Inter, Poppins, self-hosted)
+│   ├── layout.js · page.js · globals.css · theme.css · fonts/ (Inter, Poppins, self-hosted)
 ├── middleware.js          Edge auth redirect (see below)
 ├── constants/             routeAccess.js (public paths), imagePaths, selectionOptions
 ├── components/            Feature UI: navigation/SideBar, onBoarding, aIResumeBuillder, chat,
-│                          interview, mentor, recruiter, candidates, jobs, settings, ticketSupport, …
+│                          interview, mentor, recruiter, candidates, jobs, settings, ticketSupport,
+│                          skillsPassport, messages, website (public pages), …
 ├── api/                   Axios call wrappers per domain (authApi, jobApi, mentorApi, …)
 ├── services/              Older call wrappers (being merged into api/)
 ├── store/                 Redux Toolkit: slices/ + actions/ (createAsyncThunk)
 ├── hooks/                 useAiCredits, useFeatureLimit, useNotifications, …
 ├── utils/                 axios.js, socket.js, bookingRules, sessionTime, generateInvoicePDF, …
 ├── wrapper/               ReduxWrapper, app Wrapper
-└── tests/                 Vitest unit tests
+├── tests/                 Vitest unit tests
+└── e2e/                   Playwright browser tests (backend mocked)
 ```
 
 ## Routing & access control
@@ -68,6 +70,8 @@ flowchart LR
 | --- | --- |
 | Chat, presence, live notifications | `utils/socket.js` (`socket.io-client`, cookie auth) → [Real-time](/backend/realtime) |
 | Video (1:1 sessions, webinars, interviews) | `agora-rtc-sdk-ng`. Tokens come from the join/start endpoints. Pages: `/mentor/join-session/[id]`, `/mentor/start-webinar/[id]`, `/mentor/join-webinar/[id]`, `/interview/[id]` |
+| Live labs | xterm terminal in the training pages, connected to the lab with a short-lived single-use ticket. See [Skills Passport](/features/skills-passport#live-labs). |
+| Streamed AI | CV, job match and candidate search calls use `?stream=1` and show progress as it arrives → [AI services](/backend/ai-services#streaming) |
 | Plan checkout | Redirect to Stripe Checkout, then return to `/payments/success/[id]` or `/payments/cancel` |
 | Booking payments | Stripe Elements (`@stripe/react-stripe-js`) confirming the PaymentIntent `clientSecret` from the booking endpoint |
 | Invoices | Client-side PDF (`utils/generateInvoicePDF.js`) |
@@ -83,5 +87,7 @@ flowchart LR
 | --- | --- |
 | `npm run dev` | `next dev --turbopack` |
 | `npm run build` / `start` | Production build and serve |
-| `npm run check` | Prettier check + ESLint |
+| `npm run check` | Prettier check + ESLint + theme check |
+| `npm run check:theme` | Flags colours that bypass the theme tokens |
 | `npm test` | Vitest |
+| `npm run test:e2e` | Playwright browser tests against a mocked backend |

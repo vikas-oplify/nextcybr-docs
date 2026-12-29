@@ -1,6 +1,6 @@
 ---
 title: Enums
-sidebar_position: 12
+sidebar_position: 13
 description: Every Prisma enum and its values.
 ---
 
@@ -101,6 +101,80 @@ Verified Mentor badge and Pro Mentor badge as two independent, simultaneously-vi
 
 `SYSTEM` · `JOB_APPLICATION` · `JOB_STATUS_CHANGE` · `MESSAGE` · `ACCOUNT` · `CUSTOM` · `JOBS` · `ACHIEVEMENT` · `PAYMENTS`
 
+## PassportAchievementState
+
+`VALID` · `REVOKED`
+
+## PassportAiUsageStatus
+
+`RESERVED` · `SETTLED` · `FAILED`
+
+## PassportAssessmentStatus
+
+`STARTED` · `SCORED` · `VOIDED`
+
+## PassportCaseReviewState
+
+`NOT_REQUIRED` · `PENDING` · `APPROVED` · `FLAGGED`
+
+## PassportCaseStatus
+
+`PUBLISHED` · `IN_REVIEW` · `REJECTED` · `WITHDRAWN`
+
+## PassportContentStatus
+
+`AI_DRAFT` · `CATALOGUE_MAPPED`
+
+## PassportExperienceLevel
+
+`UNKNOWN` · `NEW` · `SOME` · `EXPERIENCED` · `PROFESSIONAL`
+
+## PassportGenerationJobState
+
+`QUEUED` · `GENERATING` · `VALIDATING` · `AWAITING_REVIEW` · `READY` · `REJECTED` · `FAILED` · `CANCELLED`
+
+## PassportGenerationMethod
+
+`AUTHORED` · `CODE_GENERATED` · `NEXGEN_DESIGNED`
+
+## PassportGoalKind
+
+`ROLE` · `SKILL` · `EXPLORE`
+
+## PassportLabSessionStatus
+
+`ACTIVE` · `ENDED`
+
+## PassportMessageRole
+
+`USER` · `ASSISTANT`
+
+## PassportPathwaySource
+
+`AI` · `MOCK_AI` · `MANUAL`
+
+## PassportTokenTopUpStatus
+
+`PENDING` · `PAID` · `EXPIRED` · `REFUNDED`
+
+## PassportTrainingPlanStatus
+
+`ACTIVE` · `ARCHIVED`
+
+## PassportTrainingReviewStatus
+
+`PRIVATE_DRAFT` · `IN_REVIEW` · `APPROVED_REUSABLE` · `REJECTED`
+
+## PassportVerificationType
+
+`TRAINING_COMPLETED` · `MACHINE_ASSESSED` · `PRACTITIONER_REVIEWED`
+
+## PassportXpActivityType
+
+What kind of activity earned training XP. Only server-validated activities appear here; assessments and plan changes never award XP. Mirrors XP_ACTIVITY_REGISTRY in src/lib/skillsPassport/progression.
+
+`MISSION_STAGE`
+
 ## PayoutStatus
 
 `PENDING` · `PROCESSING` · `PAID` · `FAILED`
@@ -168,6 +242,10 @@ Verified Mentor badge and Pro Mentor badge as two independent, simultaneously-vi
 ## TokenType
 
 `RESET` · `FORGOT` · `VERIFY`
+
+## TrainingEnrollmentStatus
+
+`ACTIVE` · `PAUSED` · `COMPLETED` · `CANCELLED`
 
 ## TransactionSourceType
 

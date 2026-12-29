@@ -22,6 +22,7 @@ description: Who can message whom, outreach limits per plan, and real-time chat 
 ## Chat behaviour
 
 - Messages arrive instantly, with **typing indicators**, **online / last seen** status and **read receipts**.
+- If a message can't be sent, it can be retried without being sent twice.
 - An unread badge shows the total of unread messages.
 - Within chat, candidates can search for mentors to message. Recruiters find candidates through candidate search instead.
 

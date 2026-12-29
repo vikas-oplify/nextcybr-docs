@@ -9,7 +9,7 @@ Built with [Docusaurus 3](https://docusaurus.io/), Mermaid diagrams and offline 
 
 ```bash
 npm install
-npm run sync     # regenerate reference pages from master of the three repos
+SYNC_REF=origin/master npm run sync     # regenerate reference pages (git fetch in each repo first)
 npm start        # http://localhost:3000
 ```
 
@@ -23,7 +23,7 @@ projects/
 └── nextcybr-docs/        ← this project
 ```
 
-Override with `REPOS_DIR=/path npm run sync`, or document a different ref with `SYNC_REF=origin/master`.
+Override with `REPOS_DIR=/path npm run sync`. Without `SYNC_REF`, the sync reads each repo's local `master`, which may be old.
 
 ## Scripts
 
@@ -43,6 +43,7 @@ docs/
 ├── features/          One guide per product feature (hand-written)
 ├── apps/              Portal and admin portal internals
 ├── backend/           Auth, entitlements, AI usage, real-time, jobs, integrations, errors
+├── product/           Product guide for PMs and QA (hand-written)
 ├── operations/        Environments, deployment, testing, maintaining these docs
 └── reference/         GENERATED — API, data model, plan matrix, frontend routes
 scripts/sync.mjs       Reference generator
